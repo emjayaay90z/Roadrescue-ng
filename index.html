@@ -54,6 +54,36 @@
       background-size: 100% 100%, 100% 100%, 28px 28px, 28px 28px;
     }
 
+    /* 12-column grid: top 4 items span 3 cols each; bottom 3 items centered with 3-col outer spacers */
+    .rr-service-grid {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .rr-top-slot {
+      grid-column: span 3;
+    }
+    .rr-spacer-left {
+      grid-column: 1 / span 3;
+      grid-row: 2;
+    }
+    .rr-bot-slot-1 {
+      grid-column: 4 / span 2;
+      grid-row: 2;
+    }
+    .rr-bot-slot-2 {
+      grid-column: 6 / span 2;
+      grid-row: 2;
+    }
+    .rr-bot-slot-3 {
+      grid-column: 8 / span 2;
+      grid-row: 2;
+    }
+    .rr-spacer-right {
+      grid-column: 10 / span 3;
+      grid-row: 2;
+    }
+
     /* Device Frame Styling */
     .mobile-shell {
       width: 100%;
@@ -178,12 +208,12 @@
     <!-- 1. CUSTOMER APP STAGE                                               -->
     <!-- =================================================================== -->
     <section id="stage-customer" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 flex flex-col lg:flex-row items-center lg:items-start justify-center gap-8">
-      
+
       <!-- Left Quick-Jump Flow Navigator -->
       <aside class="hidden lg:flex flex-col w-72 shrink-0 bg-slate-900/70 border border-slate-800 rounded-2xl p-4 gap-3">
         <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
           <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Customer Flow Screens</span>
-          <span class="text-[11px] text-amber-400 font-semibold">12 Views</span>
+          <span class="text-[11px] text-amber-400 font-semibold">11 Views</span>
         </div>
         <div id="customer-quick-nav" class="grid grid-cols-1 gap-1"></div>
         <div class="mt-2 pt-3 border-t border-slate-800 text-[11px] text-slate-400 leading-relaxed">
@@ -305,20 +335,19 @@
       jump: 'battery',
       battery: 'battery',
       tire: 'tire',
-      hire: 'tire',
       fuel: 'fuel',
       rep: 'lockout',
       diag: 'lockout',
-      more: 'lockout',
+      key: 'lockout',
       lockout: 'lockout'
     };
 
     const DB_ID_TO_FRONTEND_IDS = {
       tow: ['tow'],
       battery: ['jump'],
-      tire: ['tire', 'hire'],
+      tire: ['tire'],
       fuel: ['fuel'],
-      lockout: ['more']
+      lockout: ['key']
     };
 
     function setCloudSyncBadge(state, text) {
@@ -338,17 +367,90 @@
     // =========================================================================
     // CENTRAL APPLICATION STATE & PRICING PERSISTENCE
     // =========================================================================
-    const PRICING_STORAGE_KEY = 'roadrescue_ng_pricing_v1';
+    const PRICING_STORAGE_KEY = 'roadrescue_ng_pricing_v2';
 
     const defaultServices = [
-      { id: 'tow', short: 'Tow', name: 'Tow Truck', price: 30000, eta: '15–25 mins', icon: 'truck', color: 'amber', desc: 'Heavy-duty flatbed & wheel-lift recovery for breakdowns or accidents anywhere in the city.', includes: ['Hydraulic flatbed loading', 'Up to 15km city transit', 'Insured vehicle handling'] },
-      { id: 'jump', short: 'Jump', name: 'Battery Jumpstart', price: 10000, eta: '10–15 mins', icon: 'zap', color: 'emerald', desc: 'High-amp lithium jump pack boost plus digital alternator & battery health diagnostics.', includes: ['12V / 24V safe surge boost', 'Alternator voltage test', 'Terminal cleaning'] },
-      { id: 'tire', short: 'Tire', name: 'Flat Tire Change', price: 8000, eta: '12–20 mins', icon: 'disc', color: 'sky', desc: 'Rapid roadside spare tire swap, lug-nut torque calibration, or tubeless puncture plug.', includes: ['Hydraulic jack lift', 'Spare wheel mounting', 'PSI pressure inflation'] },
-      { id: 'fuel', short: 'Fuel', name: 'Fuel Delivery', price: 12000, eta: '15–20 mins', icon: 'fuel', color: 'orange', desc: 'Emergency 10L PMS (Petrol) or AGO (Diesel) delivered safely in anti-static jerrycans.', includes: ['10 Liters fuel included', 'Spill-proof funneling', 'Fuel system priming'] },
-      { id: 'rep', short: 'Rep', name: 'Mobile Mechanic', price: 15000, eta: '20–30 mins', icon: 'wrench', color: 'indigo', desc: 'Certified technician dispatched for belts, overheating, starter motor, or brake fixes.', includes: ['On-spot fault troubleshooting', 'Minor part replacement', '30-day workmanship warranty'] },
-      { id: 'diag', short: 'Diag', name: 'OBD Diagnostics', price: 10000, eta: '15–25 mins', icon: 'cpu', color: 'purple', desc: 'Full-system ECU computer scan to clear check-engine codes and pinpoint sensor faults.', includes: ['Live sensor telemetry scan', 'PDF diagnostic report', 'Error code reset'] },
-      { id: 'hire', short: 'Hire', name: 'Tire Hire', price: 8000, eta: '20–30 mins', icon: 'circle-dot', color: 'amber', isHire: true, desc: 'Temporary spare tire rental when you have no spare wheel.' },
-      { id: 'more', short: 'More', name: 'Key Lockout & Winch', price: 15000, eta: '15–25 mins', icon: 'key-round', color: 'rose', desc: 'Damage-free car door unlocking and mud/drainage winch extraction.', includes: ['Zero-scratch air wedge entry', '4x4 winch recovery', '24/7 rapid response'] }
+      {
+        id: 'tow',
+        short: 'Tow',
+        name: 'Tow Truck',
+        price: 30000,
+        eta: '15–25 mins',
+        icon: 'truck',
+        color: 'amber',
+        desc: 'Heavy-duty flatbed tow truck & wheel-lift recovery for breakdowns or accidents anywhere in the city.',
+        includes: ['Flatbed tow truck dispatch & hookup', 'Up to 15km city transit', 'Insured vehicle handling']
+      },
+      {
+        id: 'jump',
+        short: 'Jump',
+        name: 'Battery Jumpstart',
+        price: 10000,
+        eta: '10–15 mins',
+        icon: 'zap',
+        color: 'emerald',
+        desc: 'High-amp lithium jump pack boost plus digital alternator & battery health diagnostics.',
+        includes: ['12V / 24V safe surge boost', 'Alternator voltage test', 'Terminal cleaning']
+      },
+      {
+        id: 'tire',
+        short: 'Tire',
+        name: 'Flat Tire Change',
+        price: 8000,
+        eta: '12–20 mins',
+        icon: 'disc',
+        color: 'sky',
+        desc: 'Rapid roadside spare tire swap, lug-nut torque calibration, and tubeless tire patching & air fill.',
+        includes: [
+          'Spare tire swap with hydraulic jack & lug wrench',
+          'Tubeless tire patching, puncture plugging & air fill',
+          'PSI pressure check (sidewall tears or bent rims require a tow)'
+        ]
+      },
+      {
+        id: 'fuel',
+        short: 'Fuel',
+        name: 'Fuel Delivery',
+        price: 12000,
+        eta: '15–20 mins',
+        icon: 'fuel',
+        color: 'orange',
+        desc: 'Emergency 10L PMS (Petrol) or AGO (Diesel) delivered safely in anti-static jerrycans.',
+        includes: ['10 Liters fuel included', 'Spill-proof funneling', 'Fuel system priming']
+      },
+      {
+        id: 'rep',
+        short: 'Rep',
+        name: 'Mobile Mechanic',
+        price: 15000,
+        eta: '20–30 mins',
+        icon: 'wrench',
+        color: 'indigo',
+        desc: 'Certified technician dispatched for belts, overheating, starter motor, or brake fixes.',
+        includes: ['On-spot fault troubleshooting', 'Minor part replacement', '30-day workmanship warranty']
+      },
+      {
+        id: 'diag',
+        short: 'Diag',
+        name: 'OBD Diagnostics',
+        price: 10000,
+        eta: '15–25 mins',
+        icon: 'cpu',
+        color: 'purple',
+        desc: 'Full-system ECU computer scan to clear check-engine codes and pinpoint sensor faults.',
+        includes: ['Live sensor telemetry scan', 'Diagnostic fault summary', 'Error code reset']
+      },
+      {
+        id: 'key',
+        short: 'Key Retrieval',
+        name: 'Key Retrieval',
+        price: 15000,
+        eta: '15–25 mins',
+        icon: 'key-round',
+        color: 'rose',
+        desc: 'Damage-free car key retrieval and locked-door entry assistance when keys are locked inside.',
+        includes: ['Zero-scratch lockout entry', 'Key retrieval & unlock verification', '24/7 rapid response']
+      }
     ];
 
     function loadSavedPricing() {
@@ -367,7 +469,6 @@
       });
       const payload = {
         servicePrices,
-        tireDailyRate: Number(appState.tireHire.dailyRate) || 8000,
         calloutFee: Number(appState.locationData.calloutFee) || 5000,
         distanceCost: Number(appState.locationData.distanceCost) || 4000
       };
@@ -393,11 +494,13 @@
       unreadNotifications: 2,
       notifications: [
         { id: 1, title: 'Welcome to RoadRescue NG', body: 'Your account is verified for instant Lagos & Abuja dispatch.', time: '2m ago', unread: true },
-        { id: 2, title: 'Supabase Cloud Sync Ready', body: 'Live Naira rates and SOS dispatches sync automatically across devices.', time: 'Just now', unread: true }
+        { id: 2, title: 'Supabase Cloud Sync Ready', body: 'Live Naira rates and rescue dispatches sync automatically across devices.', time: 'Just now', unread: true }
       ],
 
       services: initialServices,
       selectedService: null,
+      hasSelectedService: false,
+      unitsNearbyCount: 8,
 
       locationData: {
         pickup: 'Admiralty Way, Lekki Phase 1, Lagos',
@@ -408,14 +511,6 @@
         pinY: 54,
         calloutFee: savedPricing && typeof savedPricing.calloutFee === 'number' ? savedPricing.calloutFee : 5000,
         distanceCost: savedPricing && typeof savedPricing.distanceCost === 'number' ? savedPricing.distanceCost : 4000
-      },
-
-      tireHire: {
-        size: '205/55R16',
-        days: 2,
-        dailyRate: savedPricing && typeof savedPricing.tireDailyRate === 'number' ? savedPricing.tireDailyRate : 8000,
-        installation: true,
-        terms: true
       },
 
       checkoutMode: 'service',
@@ -437,8 +532,8 @@
 
       bookings: [
         { id: 'RR-8921', service: 'Tow Truck', amount: 39000, status: 'Completed', date: '14 Nov 2026', pickup: 'Third Mainland Bridge, Lagos', driver: 'John Driver', plate: 'ABC-123XY', rated: 5 },
-        { id: 'RR-8840', service: 'Jumpstart', amount: 10000, status: 'Completed', date: '08 Nov 2026', pickup: 'Ikeja City Mall, Alausa', driver: 'Chidi Okafor', plate: 'KJA-409AA', rated: 5 },
-        { id: 'RR-9012', service: 'Tire Hire (205/55R16 • 2d)', amount: 16000, status: 'Active', date: '18 Nov 2026', pickup: 'Admiralty Way, Lekki', driver: 'Musa Ibrahim', plate: 'LND-772MK', rated: null }
+        { id: 'RR-8840', service: 'Battery Jumpstart', amount: 10000, status: 'Completed', date: '08 Nov 2026', pickup: 'Ikeja City Mall, Alausa', driver: 'Chidi Okafor', plate: 'KJA-409AA', rated: 5 },
+        { id: 'RR-9012', service: 'Flat Tire Change', amount: 8000, status: 'Active', date: '18 Nov 2026', pickup: 'Admiralty Way, Lekki', driver: 'Musa Ibrahim', plate: 'LND-772MK', rated: null }
       ],
 
       user: {
@@ -493,9 +588,9 @@
       adminStatusFilter: 'All',
       selectedFleetUnit: 0,
       fleetUnits: [
-        { id: 'UNIT-01', driver: 'John Driver', plate: 'ABC-123XY', type: 'Flatbed Tow', zone: 'Lekki Phase 1', status: 'En Route', x: 54, y: 58, jobsToday: 4 },
-        { id: 'UNIT-02', driver: 'Chidi Okafor', plate: 'KJA-409AA', type: 'Rapid Response Van', zone: 'Ikeja GRA', status: 'Available', x: 28, y: 26, jobsToday: 5 },
-        { id: 'UNIT-03', driver: 'Musa Ibrahim', plate: 'LND-772MK', type: 'Mobile Tire Unit', zone: 'Victoria Island', status: 'Active Job', x: 46, y: 72, jobsToday: 3 },
+        { id: 'UNIT-01', driver: 'John Driver', plate: 'ABC-123XY', type: 'Flatbed Tow Truck', zone: 'Lekki Phase 1', status: 'En Route', x: 54, y: 58, jobsToday: 4 },
+        { id: 'UNIT-02', driver: 'Chidi Okafor', plate: 'KJA-409AA', type: 'Rapid Response Unit', zone: 'Ikeja GRA', status: 'Available', x: 28, y: 26, jobsToday: 5 },
+        { id: 'UNIT-03', driver: 'Musa Ibrahim', plate: 'LND-772MK', type: 'Mobile Tire & Key Unit', zone: 'Victoria Island', status: 'Active Job', x: 46, y: 72, jobsToday: 3 },
         { id: 'UNIT-04', driver: 'Tunde Bakare', plate: 'FST-902PL', type: 'Heavy Tow Truck', zone: 'Yaba / Mainland', status: 'Available', x: 38, y: 42, jobsToday: 2 }
       ],
       adminUsers: [
@@ -507,7 +602,7 @@
       adminDrivers: [
         { name: 'John Driver', plate: 'ABC-123XY', specialty: 'Tow Truck', rating: '4.9 ★', online: true, earnings: '₦210,000' },
         { name: 'Chidi Okafor', plate: 'KJA-409AA', specialty: 'Jumpstart & Diag', rating: '4.8 ★', online: true, earnings: '₦165,000' },
-        { name: 'Musa Ibrahim', plate: 'LND-772MK', specialty: 'Tire Hire & Repair', rating: '4.9 ★', online: true, earnings: '₦192,000' },
+        { name: 'Musa Ibrahim', plate: 'LND-772MK', specialty: 'Tire Patch & Key Retrieval', rating: '4.9 ★', online: true, earnings: '₦192,000' },
         { name: 'Tunde Bakare', plate: 'FST-902PL', specialty: 'Heavy Recovery', rating: '4.7 ★', online: true, earnings: '₦148,000' }
       ]
     };
@@ -527,9 +622,6 @@
           const srv = appState.services.find(s => s.id === fid);
           if (srv) {
             srv.price = priceVal;
-            if (srv.isHire) {
-              appState.tireHire.dailyRate = priceVal;
-            }
           }
         });
       });
@@ -547,7 +639,7 @@
         battery: 'Battery Jumpstart',
         tire: 'Flat Tire Change',
         fuel: 'Fuel Delivery',
-        lockout: 'Key Lockout & Winch'
+        lockout: 'Key Retrieval'
       };
       const label = serviceLabels[row.service_id] || (row.service_id || 'Rescue');
       return {
@@ -559,11 +651,27 @@
         customer: row.customer_name || 'Motorist',
         phone: row.customer_phone || '0803 000 0000',
         pickup: row.location_text || 'Lagos',
-        vehicle: 'Registered Vehicle',
+        vehicle: 'Sedan',
         notes: 'Live cloud dispatch',
         status: row.status || 'pending',
         createdAt: row.created_at
       };
+    }
+
+    async function updateUnitsNearbyCount() {
+      if (!supabaseClient) return;
+      try {
+        const { count, error } = await supabaseClient
+          .from('responders')
+          .select('*', { count: 'exact', head: true })
+          .eq('is_online', true);
+
+        if (!error && typeof count === 'number' && count > 0) {
+          appState.unitsNearbyCount = count;
+        }
+      } catch (_) {
+        // Keep configured fallback count when optional responders table is not queried
+      }
     }
 
     async function syncFromSupabase() {
@@ -572,6 +680,8 @@
         return;
       }
       try {
+        await updateUnitsNearbyCount();
+
         // 1. Fetch live service_pricing
         const { data: pricingRows, error: pricingErr } = await supabaseClient
           .from('service_pricing')
@@ -666,7 +776,7 @@
             });
           }
           renderCurrentWorkspace();
-          showToast('New SOS Dispatch!', `${job.service} requested at ${job.pickup}`, 'amber');
+          showToast('New Rescue Dispatch!', `${job.service} requested at ${job.pickup}`, 'amber');
         })
         .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'dispatch_requests' }, payload => {
           if (!payload.new) return;
@@ -736,9 +846,6 @@
       const srv = appState.services.find(s => s.id === serviceId);
       if (srv) {
         srv.price = parsed;
-        if (srv.isHire) {
-          appState.tireHire.dailyRate = parsed;
-        }
         if (appState.selectedService && appState.selectedService.id === serviceId) {
           appState.selectedService = srv;
         }
@@ -746,14 +853,6 @@
     }
 
     async function saveAllAdminPrices() {
-      const hireInput = document.getElementById('price-input-hire');
-      if (hireInput) {
-        const hireRate = Math.max(0, Number(hireInput.value) || 0);
-        appState.tireHire.dailyRate = hireRate;
-        const hireService = appState.services.find(s => s.isHire);
-        if (hireService) hireService.price = hireRate;
-      }
-
       const calloutInput = document.getElementById('price-input-callout');
       if (calloutInput) {
         appState.locationData.calloutFee = Math.max(0, Number(calloutInput.value) || 0);
@@ -775,7 +874,7 @@
           { id: 'battery', service_name: 'Battery Jumpstart', price_ngn: getPrice('jump'), updated_at: new Date().toISOString() },
           { id: 'tire', service_name: 'Flat Tire Change', price_ngn: getPrice('tire'), updated_at: new Date().toISOString() },
           { id: 'fuel', service_name: 'Emergency Fuel Delivery', price_ngn: getPrice('fuel'), updated_at: new Date().toISOString() },
-          { id: 'lockout', service_name: 'Vehicle Lockout', price_ngn: getPrice('more'), updated_at: new Date().toISOString() }
+          { id: 'lockout', service_name: 'Key Retrieval', price_ngn: getPrice('key'), updated_at: new Date().toISOString() }
         ];
         const { error } = await supabaseClient
           .from('service_pricing')
@@ -794,7 +893,6 @@
     async function resetDefaultAdminPrices() {
       appState.services = defaultServices.map(srv => ({ ...srv }));
       appState.selectedService = appState.services[0];
-      appState.tireHire.dailyRate = 8000;
       appState.locationData.calloutFee = 5000;
       appState.locationData.distanceCost = 4000;
       try {
@@ -807,7 +905,7 @@
           { id: 'battery', service_name: 'Battery Jumpstart', price_ngn: 10000, updated_at: new Date().toISOString() },
           { id: 'tire', service_name: 'Flat Tire Change', price_ngn: 8000, updated_at: new Date().toISOString() },
           { id: 'fuel', service_name: 'Emergency Fuel Delivery', price_ngn: 12000, updated_at: new Date().toISOString() },
-          { id: 'lockout', service_name: 'Vehicle Lockout', price_ngn: 15000, updated_at: new Date().toISOString() }
+          { id: 'lockout', service_name: 'Key Retrieval', price_ngn: 15000, updated_at: new Date().toISOString() }
         ];
         await supabaseClient.from('service_pricing').upsert(defaultsUpsert, { onConflict: 'id' });
       }
@@ -923,7 +1021,7 @@
     }
 
     // =========================================================================
-    // CUSTOMER APP RENDERER (ALL 12+ SCREENS)
+    // CUSTOMER APP RENDERER
     // =========================================================================
     const customerNavItems = [
       { id: 'splash', label: '1. Splash Screen' },
@@ -934,10 +1032,9 @@
       { id: 'location', label: '6. Location Confirm' },
       { id: 'price_summary', label: '7. Price Summary' },
       { id: 'live_tracking', label: '8. Live Tracking' },
-      { id: 'tire_hire', label: '9. Tire Hire' },
-      { id: 'payment', label: '10. Payment' },
-      { id: 'bookings', label: '11. Booking History' },
-      { id: 'profile', label: '12. Profile & Wallet' }
+      { id: 'payment', label: '9. Payment' },
+      { id: 'bookings', label: '10. Booking History' },
+      { id: 'profile', label: '11. Profile & Wallet' }
     ];
 
     function renderCustomerQuickNav() {
@@ -988,6 +1085,34 @@
       `;
     }
 
+    function renderServiceGridHtml() {
+      const topFour = appState.services.slice(0, 4);
+      const bottomThree = appState.services.slice(4, 7);
+      const bottomSlotClasses = ['rr-bot-slot-1', 'rr-bot-slot-2', 'rr-bot-slot-3'];
+
+      const renderCard = (srv, extraSlotClass) => {
+        const isSelected = appState.hasSelectedService && appState.selectedService?.id === srv.id;
+        return `
+          <button type="button" onclick="handleCustomerServiceSelect('${srv.id}')" class="${extraSlotClass} group bg-slate-900/90 hover:bg-slate-800 border ${isSelected ? 'border-amber-500 bg-slate-800/90' : 'border-slate-800 hover:border-amber-500/50'} rounded-2xl p-2 flex flex-col items-center justify-center text-center transition-all">
+            <div class="w-8 h-8 rounded-xl ${isSelected ? 'bg-amber-500/20 text-amber-300' : 'bg-slate-800 group-hover:bg-amber-500/15 text-amber-400'} flex items-center justify-center mb-1 transition-colors">
+              <i data-lucide="${srv.icon}" class="w-4 h-4"></i>
+            </div>
+            <span class="text-[10px] font-bold text-white leading-tight">${srv.short}</span>
+            <span class="text-[9px] text-slate-400 mt-0.5">${formatShortK(srv.price)}</span>
+          </button>
+        `;
+      };
+
+      return `
+        <div class="rr-service-grid" id="select-service-grid">
+          ${topFour.map(srv => renderCard(srv, 'rr-top-slot')).join('')}
+          <div class="rr-spacer-left" aria-hidden="true"></div>
+          ${bottomThree.map((srv, idx) => renderCard(srv, bottomSlotClasses[idx] || '')).join('')}
+          <div class="rr-spacer-right" aria-hidden="true"></div>
+        </div>
+      `;
+    }
+
     function renderCustomerApp() {
       const vp = document.getElementById('customer-viewport');
       const scr = appState.customerScreen;
@@ -997,7 +1122,7 @@
           <div class="flex-1 flex flex-col items-center justify-between p-8 bg-gradient-to-b from-slate-900 via-slate-950 to-slate-950 text-center relative overflow-hidden">
             <div class="absolute -top-24 -right-24 w-64 h-64 rounded-full bg-amber-500/10 blur-3xl"></div>
             <div class="absolute -bottom-24 -left-24 w-64 h-64 rounded-full bg-emerald-500/10 blur-3xl"></div>
-            
+
             <div class="pt-6 text-[11px] font-semibold uppercase tracking-widest text-amber-400/80">
               Nigeria's #1 Emergency Auto Rescue
             </div>
@@ -1060,10 +1185,10 @@
             iconColor: 'text-sky-400'
           },
           {
-            badge: 'SPARE TIRE RENTAL',
-            title: 'On-Demand Tire Hire',
-            sub: 'No spare wheel? Rent a calibrated tire for 1–7 days with doorstep installation included.',
-            icon: 'disc',
+            badge: 'TIRE & KEY RESCUE',
+            title: 'Tire Patching & Key Retrieval',
+            sub: 'Need a tubeless puncture plug, spare swap, or locked-key retrieval? Help is minutes away.',
+            icon: 'key-round',
             accent: 'from-purple-500/25 to-indigo-500/10',
             iconColor: 'text-purple-400'
           }
@@ -1185,6 +1310,7 @@
         `;
       }
       else if (scr === 'home') {
+        const unitsLabel = `${appState.unitsNearbyCount} ${appState.unitsNearbyCount === 1 ? 'Unit' : 'Units'} Nearby`;
         vp.innerHTML = `
           <div class="px-4 py-3 bg-slate-950/90 border-b border-slate-800/80 flex items-center justify-between shrink-0 z-10">
             <button onclick="setCustomerScreen('profile')" class="flex items-center gap-2 group">
@@ -1212,7 +1338,7 @@
             </div>
           </div>
 
-          <div class="relative h-48 lagos-map-bg border-b border-slate-800 overflow-hidden shrink-0">
+          <div class="relative h-44 lagos-map-bg border-b border-slate-800 overflow-hidden shrink-0">
             <svg class="absolute inset-0 w-full h-full" viewBox="0 0 360 190" preserveAspectRatio="none">
               <path d="M 0 25 Q 140 45 360 15 L 360 0 L 0 0 Z" fill="rgba(14, 165, 233, 0.14)" />
               <path d="M -10 135 Q 150 115 370 130" stroke="#334155" stroke-width="7" fill="none" />
@@ -1244,32 +1370,17 @@
             </div>
           </div>
 
-          <div class="flex-1 p-4 flex flex-col justify-between bg-slate-950">
+          <div class="flex-1 p-3.5 flex flex-col justify-between bg-slate-950">
             <div>
-              <div class="flex items-center justify-between mb-2.5">
+              <div class="flex items-center justify-between mb-2">
                 <h2 class="font-display font-bold text-xs uppercase tracking-wider text-slate-300">Select Roadside Service</h2>
-                <span class="text-[10px] text-emerald-400 font-semibold">8 Units Nearby</span>
+                <span id="units-nearby-badge" class="text-[10px] text-emerald-400 font-semibold">${unitsLabel}</span>
               </div>
 
-              <div class="grid grid-cols-4 gap-2">
-                ${appState.services.map(srv => {
-                  const displayPrice = srv.isHire
-                    ? formatShortK(appState.tireHire.dailyRate) + '/d'
-                    : formatShortK(srv.price);
-                  return `
-                    <button onclick="handleCustomerServiceSelect('${srv.id}')" class="group bg-slate-900/90 hover:bg-slate-800 border border-slate-800 hover:border-amber-500/50 rounded-2xl p-2.5 flex flex-col items-center justify-center text-center transition-all">
-                      <div class="w-9 h-9 rounded-xl bg-slate-800 group-hover:bg-amber-500/15 text-amber-400 flex items-center justify-center mb-1.5 transition-colors">
-                        <i data-lucide="${srv.icon}" class="w-4 h-4"></i>
-                      </div>
-                      <span class="text-[11px] font-bold text-white leading-tight">${srv.short}</span>
-                      <span class="text-[9px] text-slate-400 mt-0.5">${displayPrice}</span>
-                    </button>
-                  `;
-                }).join('')}
-              </div>
+              ${renderServiceGridHtml()}
             </div>
 
-            <button onclick="handleCustomerServiceSelect('tow')" class="w-full mt-4 py-3.5 rounded-2xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-display font-extrabold text-xs tracking-wide shadow-lg shadow-amber-500/25 flex items-center justify-center gap-2 transition-all">
+            <button type="button" onclick="handleRequestHelpNow()" class="w-full mt-3 py-3.5 rounded-2xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-display font-extrabold text-xs tracking-wide shadow-lg shadow-amber-500/25 flex items-center justify-center gap-2 transition-all">
               <i data-lucide="alert-triangle" class="w-4 h-4 stroke-[2.5]"></i>
               <span>REQUEST HELP NOW</span>
             </button>
@@ -1280,44 +1391,50 @@
       }
       else if (scr === 'service_select') {
         const s = appState.selectedService || appState.services[0];
+        const unitsLabel = `${appState.unitsNearbyCount} ${appState.unitsNearbyCount === 1 ? 'Unit' : 'Units'} Nearby`;
         vp.innerHTML = `
-          <div class="flex-1 flex flex-col justify-between p-5 bg-slate-950">
-            <div>
-              <div class="flex items-center gap-3 mb-5">
-                <button onclick="setCustomerScreen('home')" class="w-9 h-9 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center text-slate-300 hover:text-white">
-                  <i data-lucide="arrow-left" class="w-4 h-4"></i>
-                </button>
-                <div>
-                  <span class="text-[10px] font-bold uppercase tracking-wider text-amber-400">Service Details</span>
-                  <h2 class="font-display font-bold text-lg text-white leading-tight">${s.name}</h2>
+          <div class="flex-1 flex flex-col justify-between p-4 bg-slate-950 overflow-y-auto no-scrollbar">
+            <div class="space-y-3.5">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                  <button onclick="setCustomerScreen('home')" class="w-9 h-9 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center text-slate-300 hover:text-white">
+                    <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                  </button>
+                  <div>
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-amber-400">Select Service</span>
+                    <h2 class="font-display font-bold text-base text-white leading-tight">${s.name}</h2>
+                  </div>
                 </div>
+                <span class="text-[10px] text-emerald-400 font-semibold">${unitsLabel}</span>
               </div>
 
-              <div class="bg-gradient-to-br from-slate-900 to-slate-900/60 border border-slate-800 rounded-2xl p-4 mb-4">
-                <div class="flex items-center justify-between mb-3">
-                  <div class="w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-500/30 text-amber-400 flex items-center justify-center">
-                    <i data-lucide="${s.icon}" class="w-6 h-6"></i>
+              ${renderServiceGridHtml()}
+
+              <div class="bg-gradient-to-br from-slate-900 to-slate-900/60 border border-slate-800 rounded-2xl p-3.5">
+                <div class="flex items-center justify-between mb-2">
+                  <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-400 flex items-center justify-center">
+                      <i data-lucide="${s.icon}" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                      <div class="text-xs font-bold text-white">${s.name}</div>
+                      <div class="text-[10px] text-emerald-400 font-semibold">ETA ${s.eta}</div>
+                    </div>
                   </div>
                   <div class="text-right">
-                    <div class="text-[10px] text-slate-400 uppercase font-semibold">Base Price</div>
-                    <div class="font-display font-extrabold text-xl text-white">${formatNaira(s.price)}</div>
+                    <div class="text-[9px] text-slate-400 uppercase font-semibold">Base Price</div>
+                    <div class="font-display font-extrabold text-lg text-white">${formatNaira(s.price)}</div>
                   </div>
                 </div>
-                <p class="text-xs text-slate-300 leading-relaxed">${s.desc}</p>
-                <div class="mt-3 pt-3 border-t border-slate-800 flex items-center justify-between text-xs">
-                  <span class="text-slate-400 flex items-center gap-1.5">
-                    <i data-lucide="clock" class="w-3.5 h-3.5 text-emerald-400"></i> Estimated Arrival
-                  </span>
-                  <span class="font-bold text-emerald-400">${s.eta}</span>
-                </div>
+                <p class="text-[11px] text-slate-300 leading-relaxed">${s.desc}</p>
               </div>
 
-              <div class="bg-slate-900/50 border border-slate-800/80 rounded-2xl p-4">
-                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2.5">What's Included</div>
-                <ul class="space-y-2">
+              <div class="bg-slate-900/50 border border-slate-800/80 rounded-2xl p-3.5">
+                <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">What's Included</div>
+                <ul class="space-y-1.5">
                   ${(s.includes || ['Certified roadside technician', '24/7 dispatch insurance', 'Live GPS tracking']).map(inc => `
-                    <li class="flex items-center gap-2 text-xs text-slate-200">
-                      <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+                    <li class="flex items-start gap-2 text-[11px] text-slate-200">
+                      <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5"></i>
                       <span>${inc}</span>
                     </li>
                   `).join('')}
@@ -1325,7 +1442,7 @@
               </div>
             </div>
 
-            <button onclick="appState.checkoutMode='service'; setCustomerScreen('location');" class="w-full py-3.5 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-display font-extrabold text-xs tracking-wide shadow-lg shadow-amber-500/25 transition-all">
+            <button onclick="appState.checkoutMode='service'; setCustomerScreen('location');" class="w-full mt-4 py-3.5 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-display font-extrabold text-xs tracking-wide shadow-lg shadow-amber-500/25 transition-all">
               BOOK NOW • ${formatNaira(s.price)}
             </button>
           </div>
@@ -1557,80 +1674,9 @@
           </div>
         `;
       }
-      else if (scr === 'tire_hire') {
-        const th = appState.tireHire;
-        const totalHire = th.dailyRate * th.days;
-        vp.innerHTML = `
-          <div class="flex-1 flex flex-col justify-between p-5 bg-slate-950">
-            <div class="space-y-4">
-              <div class="flex items-center gap-3">
-                <button onclick="setCustomerScreen('home')" class="w-9 h-9 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center text-slate-300">
-                  <i data-lucide="arrow-left" class="w-4 h-4"></i>
-                </button>
-                <div>
-                  <span class="text-[10px] font-bold uppercase tracking-wider text-amber-400">Temporary Spare Rental</span>
-                  <h2 class="font-display font-bold text-lg text-white">Tire Hire</h2>
-                </div>
-              </div>
-
-              <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3.5">
-                <div>
-                  <label class="block text-[11px] font-bold text-slate-400 uppercase mb-1">Tire Size Specification</label>
-                  <select onchange="appState.tireHire.size=this.value" class="w-full bg-slate-950 border border-slate-700 focus:border-amber-500 rounded-xl px-3 py-2.5 text-xs font-semibold text-white outline-none">
-                    <option ${th.size === '205/55R16' ? 'selected' : ''}>205/55R16 (Standard Sedan)</option>
-                    <option ${th.size === '225/45R17' ? 'selected' : ''}>225/45R17 (Sport Sedan)</option>
-                    <option ${th.size === '265/65R17' ? 'selected' : ''}>265/65R17 (SUV / Prado)</option>
-                    <option ${th.size === '195/65R15' ? 'selected' : ''}>195/65R15 (Compact)</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label class="block text-[11px] font-bold text-slate-400 uppercase mb-1">Rental Duration</label>
-                  <select onchange="appState.tireHire.days=parseInt(this.value); renderCustomerApp();" class="w-full bg-slate-950 border border-slate-700 focus:border-amber-500 rounded-xl px-3 py-2.5 text-xs font-semibold text-white outline-none">
-                    <option value="1" ${th.days === 1 ? 'selected' : ''}>1 Day</option>
-                    <option value="2" ${th.days === 2 ? 'selected' : ''}>2 Days</option>
-                    <option value="3" ${th.days === 3 ? 'selected' : ''}>3 Days</option>
-                    <option value="5" ${th.days === 5 ? 'selected' : ''}>5 Days</option>
-                    <option value="7" ${th.days === 7 ? 'selected' : ''}>7 Days</option>
-                  </select>
-                </div>
-
-                <div class="pt-2 border-t border-slate-800 space-y-1.5 text-xs">
-                  <div class="flex justify-between text-slate-400">
-                    <span>Daily Rate</span>
-                    <span class="font-semibold text-slate-200">${formatNaira(th.dailyRate)} / day</span>
-                  </div>
-                  <div class="flex justify-between items-center pt-1">
-                    <span class="font-bold text-white">Total Hire Cost</span>
-                    <span class="font-display font-extrabold text-xl text-amber-400">${formatNaira(totalHire)}</span>
-                  </div>
-                </div>
-              </div>
-
-              <div class="space-y-2.5 px-1">
-                <label class="flex items-center gap-2.5 cursor-pointer text-xs text-slate-200">
-                  <input type="checkbox" ${th.installation ? 'checked' : ''} onchange="appState.tireHire.installation=this.checked" class="w-4 h-4 rounded accent-amber-500" />
-                  <span>Doorstep installation &amp; wheel balancing included</span>
-                </label>
-                <label class="flex items-center gap-2.5 cursor-pointer text-xs text-slate-200">
-                  <input type="checkbox" ${th.terms ? 'checked' : ''} onchange="appState.tireHire.terms=this.checked" class="w-4 h-4 rounded accent-amber-500" />
-                  <span>Accept Tire Hire deposit &amp; return terms</span>
-                </label>
-              </div>
-            </div>
-
-            <button onclick="appState.checkoutMode='tire'; setCustomerScreen('payment');" class="w-full py-3.5 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-display font-extrabold text-xs shadow-lg shadow-amber-500/20">
-              Confirm Hire • ${formatNaira(totalHire)}
-            </button>
-          </div>
-        `;
-      }
       else if (scr === 'payment') {
-        const isTire = appState.checkoutMode === 'tire';
         const s = appState.selectedService || appState.services[0];
-        const total = isTire
-          ? (appState.tireHire.dailyRate * appState.tireHire.days)
-          : (appState.locationData.calloutFee + s.price + appState.locationData.distanceCost);
+        const total = appState.locationData.calloutFee + s.price + appState.locationData.distanceCost;
 
         const methods = [
           { id: 'Card', label: 'Debit / Credit Card', sub: 'Visa, Mastercard, Verve (Paystack)', icon: 'credit-card' },
@@ -1643,7 +1689,7 @@
           <div class="flex-1 flex flex-col justify-between p-5 bg-slate-950">
             <div class="space-y-4">
               <div class="flex items-center gap-3">
-                <button onclick="setCustomerScreen('${isTire ? 'tire_hire' : 'price_summary'}')" class="w-9 h-9 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center text-slate-300">
+                <button onclick="setCustomerScreen('price_summary')" class="w-9 h-9 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center text-slate-300">
                   <i data-lucide="arrow-left" class="w-4 h-4"></i>
                 </button>
                 <div>
@@ -1940,9 +1986,9 @@
                   </div>
                 </div>
 
-                <div class="p-2.5 rounded-xl bg-slate-950/80 border border-slate-800/80 text-[11px] text-slate-300 flex items-center justify-between">
-                  <span>Customer: <strong>${job.customer}</strong></span>
-                  <span class="text-slate-400">${job.vehicle}</span>
+                <div class="p-2.5 rounded-xl bg-slate-950/80 border border-slate-800/80 text-[11px] text-slate-300 flex items-center justify-between gap-2">
+                  <span class="truncate">Customer: <strong>${job.customer}</strong></span>
+                  <span class="text-slate-400 shrink-0">• ${job.vehicle}</span>
                 </div>
 
                 <div class="grid grid-cols-2 gap-2.5">
@@ -2165,7 +2211,7 @@
                   <span>Drivers Online</span>
                   <i data-lucide="truck" class="w-4 h-4 text-sky-400"></i>
                 </div>
-                <div class="font-display font-extrabold text-2xl text-white">8</div>
+                <div class="font-display font-extrabold text-2xl text-white">${appState.unitsNearbyCount}</div>
                 <div class="text-[11px] text-slate-400 mt-1">6 Lagos • 2 Abuja</div>
               </div>
 
@@ -2301,13 +2347,7 @@
                 </div>
               </div>
 
-              <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-2">
-                  <label for="price-input-hire" class="block text-[11px] font-bold uppercase text-amber-400">Tire Hire Daily Rate (₦/day)</label>
-                  <input id="price-input-hire" type="number" min="0" step="500" value="${appState.tireHire.dailyRate}" class="w-full bg-slate-900 border border-slate-700 focus:border-amber-500 rounded-xl px-3 py-2 text-sm font-bold text-white outline-none" />
-                  <p class="text-[11px] text-slate-400">Current: ${formatNaira(appState.tireHire.dailyRate)} per rental day</p>
-                </div>
-
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-2">
                   <label for="price-input-callout" class="block text-[11px] font-bold uppercase text-slate-300">Call-Out Dispatch Fee (₦)</label>
                   <input id="price-input-callout" type="number" min="0" step="500" value="${appState.locationData.calloutFee}" class="w-full bg-slate-900 border border-slate-700 focus:border-amber-500 rounded-xl px-3 py-2 text-sm font-bold text-white outline-none" />
@@ -2339,7 +2379,7 @@
                         <span class="text-[10px] font-mono text-slate-400">${srv.short}</span>
                       </div>
                       <div>
-                        <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">${srv.isHire ? 'Daily Rate (₦)' : 'Base Price (₦)'}</label>
+                        <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Base Price (₦)</label>
                         <input type="number" min="0" step="500" value="${srv.price}" onchange="updateServicePriceDraft('${srv.id}', this.value)" class="w-full bg-slate-950 border border-slate-700 focus:border-amber-500 rounded-xl px-3 py-2 text-xs font-bold text-amber-400 outline-none" />
                       </div>
                     </div>
@@ -2418,8 +2458,8 @@
                 ${[
                   { label: 'Tow Truck Recovery', pct: 46, color: 'bg-amber-500' },
                   { label: 'Battery Jumpstart', pct: 24, color: 'bg-emerald-500' },
-                  { label: 'Tire Hire & Flat Change', pct: 18, color: 'bg-sky-500' },
-                  { label: 'Emergency Fuel & Diagnostics', pct: 12, color: 'bg-purple-500' }
+                  { label: 'Tire Patch & Flat Change', pct: 18, color: 'bg-sky-500' },
+                  { label: 'Fuel, Diag, Rep & Key Retrieval', pct: 12, color: 'bg-purple-500' }
                 ].map(item => `
                   <div>
                     <div class="flex justify-between text-xs mb-1">
@@ -2457,12 +2497,19 @@
     function handleCustomerServiceSelect(serviceId) {
       const found = appState.services.find(s => s.id === serviceId);
       if (!found) return;
-      if (found.isHire) {
-        setCustomerScreen('tire_hire');
-      } else {
-        appState.selectedService = found;
+      appState.selectedService = found;
+      appState.hasSelectedService = true;
+      setCustomerScreen('service_select');
+    }
+
+    function handleRequestHelpNow() {
+      if (!appState.hasSelectedService || !appState.selectedService) {
         setCustomerScreen('service_select');
+        showToast('Choose a Service', 'Select a roadside service below to see pricing and inclusions.', 'amber');
+        return;
       }
+      appState.checkoutMode = 'service';
+      setCustomerScreen('location');
     }
 
     function repositionCustomerPin(event) {
@@ -2490,10 +2537,9 @@
       appState.isProcessingPayment = true;
       renderCustomerApp();
 
-      const isTire = appState.checkoutMode === 'tire';
       const s = appState.selectedService || appState.services[0];
-      const serviceTitle = isTire ? `Tire Hire (${appState.tireHire.size} • ${appState.tireHire.days}d)` : s.name;
-      const mappedDbServiceId = isTire ? 'tire' : (DB_SERVICE_ID_MAP[s.id] || 'tow');
+      const serviceTitle = s.name;
+      const mappedDbServiceId = DB_SERVICE_ID_MAP[s.id] || 'tow';
 
       const insertedRow = await pushDispatchToSupabase({
         customer_name: appState.user.name,
@@ -2532,9 +2578,9 @@
         appState.driverQueue.unshift({
           id: displayId,
           dbId: dbId,
-          service: isTire ? 'Tire Hire' : s.short,
+          service: s.short,
           distance: '1.8km',
-          payout: isTire ? amount : s.price,
+          payout: s.price,
           customer: appState.user.name,
           phone: appState.user.phone,
           pickup: appState.locationData.pickup,
@@ -2549,7 +2595,7 @@
       appState.tracking.statusText = 'Responder En Route';
 
       showToast(
-        dbId ? 'Live SOS Dispatched!' : 'Payment Confirmed!',
+        dbId ? 'Live Rescue Dispatched!' : 'Payment Confirmed!',
         `${formatNaira(amount)} paid via ${appState.paymentMethod}. ${dbId ? 'Synced to cloud queue!' : 'Responder dispatched!'}`,
         'emerald'
       );
@@ -2627,8 +2673,8 @@
 
     function resetDriverQueue() {
       appState.driverQueue = [
-        { id: 'JOB-405', dbId: null, service: 'Tow', distance: '2.3km', payout: 30000, customer: 'Mohammed Jamal', phone: '0803 555 0194', pickup: 'Admiralty Way, Lekki Phase 1', vehicle: 'Sedan', notes: "Car won't start" },
-        { id: 'JOB-406', dbId: null, service: 'Jumpstart', distance: '1.1km', payout: 10000, customer: 'Amina Yusuf', phone: '0809 442 1180', pickup: 'Ozumba Mbadiwe Ave, VI', vehicle: 'SUV', notes: 'Dead battery' }
+        { id: 'JOB-405', dbId: null, service: 'Tow', distance: '2.3km', payout: 30000, customer: 'Mohammed Jamal', phone: '0803 555 0194', pickup: 'Admiralty Way, Lekki Phase 1', vehicle: 'Sedan (Toyota Camry)', notes: "Car won't start" },
+        { id: 'JOB-406', dbId: null, service: 'Jumpstart', distance: '1.1km', payout: 10000, customer: 'Amina Yusuf', phone: '0809 442 1180', pickup: 'Ozumba Mbadiwe Ave, VI', vehicle: 'SUV (Honda CR-V)', notes: 'Dead battery' }
       ];
       updateDriverBadges();
       renderDriverApp();
