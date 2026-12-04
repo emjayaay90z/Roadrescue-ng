@@ -6,6 +6,7 @@
   <title>RoadRescue NG — Instant Roadside Assistance Platform</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
@@ -162,10 +163,10 @@
         </button>
       </nav>
 
-      <!-- Live Sync Status Pill -->
-      <div class="hidden lg:flex items-center gap-2 text-xs text-slate-400 bg-slate-900/90 px-3 py-1.5 rounded-full border border-slate-800">
-        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-        <span>Live Dispatch Sync Active</span>
+      <!-- Live Supabase Sync Status Pill -->
+      <div id="cloud-sync-pill" class="flex items-center gap-2 text-xs text-slate-300 bg-slate-900/90 px-3 py-1.5 rounded-full border border-slate-800">
+        <span id="cloud-sync-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+        <span id="cloud-sync-label">Connecting Cloud...</span>
       </div>
     </div>
   </header>
@@ -178,23 +179,20 @@
     <!-- =================================================================== -->
     <section id="stage-customer" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 flex flex-col lg:flex-row items-center lg:items-start justify-center gap-8">
       
-      <!-- Left Quick-Jump Flow Navigator (Desktop helper for testing any screen) -->
+      <!-- Left Quick-Jump Flow Navigator -->
       <aside class="hidden lg:flex flex-col w-72 shrink-0 bg-slate-900/70 border border-slate-800 rounded-2xl p-4 gap-3">
         <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
           <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Customer Flow Screens</span>
           <span class="text-[11px] text-amber-400 font-semibold">12 Views</span>
         </div>
-        <div id="customer-quick-nav" class="grid grid-cols-1 gap-1">
-          <!-- Populated dynamically -->
-        </div>
+        <div id="customer-quick-nav" class="grid grid-cols-1 gap-1"></div>
         <div class="mt-2 pt-3 border-t border-slate-800 text-[11px] text-slate-400 leading-relaxed">
-          <strong class="text-slate-200">End-to-End Sync:</strong> Booking a rescue in the Customer App immediately dispatches a live job to the <span class="text-amber-400 font-medium">Service Team App</span> and updates the <span class="text-emerald-400 font-medium">Admin Web Dashboard</span>.
+          <strong class="text-slate-200">Supabase Cloud Sync:</strong> Bookings and Naira price edits sync live across devices via PostgreSQL Realtime.
         </div>
       </aside>
 
       <!-- Mobile Device Prototype Shell -->
       <div class="mobile-shell">
-        <!-- Phone Status Bar -->
         <div class="px-6 pt-2.5 pb-1.5 flex items-center justify-between text-[11px] font-semibold text-slate-300 bg-slate-950/60 shrink-0 z-20">
           <span>9:41</span>
           <div class="w-20 h-4 bg-slate-950 rounded-full border border-slate-800/80"></div>
@@ -205,29 +203,21 @@
           </div>
         </div>
 
-        <!-- Customer Viewport Container -->
-        <div id="customer-viewport" class="flex-1 flex flex-col overflow-y-auto no-scrollbar relative">
-          <!-- Rendered dynamically -->
-        </div>
+        <div id="customer-viewport" class="flex-1 flex flex-col overflow-y-auto no-scrollbar relative"></div>
 
-        <!-- Home Gesture Bar -->
         <div class="py-2 bg-slate-950 flex justify-center shrink-0">
           <div class="w-28 h-1 rounded-full bg-slate-700"></div>
         </div>
       </div>
 
-      <!-- Mobile Quick Screen Switcher Strip (Visible on smaller screens) -->
-      <div class="lg:hidden w-full max-w-[395px] flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-2" id="customer-mobile-strip">
-        <!-- Populated dynamically -->
-      </div>
+      <!-- Mobile Quick Screen Switcher Strip -->
+      <div class="lg:hidden w-full max-w-[395px] flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-2" id="customer-mobile-strip"></div>
     </section>
 
     <!-- =================================================================== -->
     <!-- 2. SERVICE TEAM (DRIVER) APP STAGE                                  -->
     <!-- =================================================================== -->
     <section id="stage-driver" class="hidden flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 flex-col lg:flex-row items-center lg:items-start justify-center gap-8">
-      
-      <!-- Driver App Overview Card -->
       <aside class="hidden lg:flex flex-col w-72 shrink-0 bg-slate-900/70 border border-slate-800 rounded-2xl p-4 gap-3">
         <div class="flex items-center gap-3 border-b border-slate-800 pb-3">
           <div class="w-11 h-11 rounded-full bg-amber-500/20 border border-amber-500/40 flex items-center justify-center font-display font-bold text-amber-400">
@@ -253,13 +243,11 @@
           </button>
         </div>
         <div class="mt-2 pt-3 border-t border-slate-800 text-[11px] text-slate-400 leading-relaxed">
-          Accepting a job and clicking <strong class="text-emerald-400">Complete Job</strong> immediately updates your daily payout balance and logs the trip.
+          Accepting or completing a live dispatch updates its status in <strong class="text-emerald-400">Supabase</strong> in real time.
         </div>
       </aside>
 
-      <!-- Driver Mobile Shell -->
       <div class="mobile-shell">
-        <!-- Phone Status Bar -->
         <div class="px-6 pt-2.5 pb-1.5 flex items-center justify-between text-[11px] font-semibold text-slate-300 bg-slate-950/60 shrink-0 z-20">
           <span>9:41</span>
           <div class="w-20 h-4 bg-slate-950 rounded-full border border-slate-800/80"></div>
@@ -270,12 +258,8 @@
           </div>
         </div>
 
-        <!-- Driver Viewport -->
-        <div id="driver-viewport" class="flex-1 flex flex-col overflow-y-auto no-scrollbar relative">
-          <!-- Rendered dynamically -->
-        </div>
+        <div id="driver-viewport" class="flex-1 flex flex-col overflow-y-auto no-scrollbar relative"></div>
 
-        <!-- Home Gesture Bar -->
         <div class="py-2 bg-slate-950 flex justify-center shrink-0">
           <div class="w-28 h-1 rounded-full bg-slate-700"></div>
         </div>
@@ -286,18 +270,14 @@
     <!-- 3. ADMIN DASHBOARD STAGE (FULL-WIDTH WEB APP)                       -->
     <!-- =================================================================== -->
     <section id="stage-admin" class="hidden flex-1 w-full max-w-[1440px] mx-auto px-3 sm:px-6 py-4 sm:py-6">
-      <div id="admin-viewport" class="bg-slate-900/70 border border-slate-800 rounded-2xl overflow-hidden flex flex-col lg:flex-row min-h-[720px] shadow-2xl">
-        <!-- Rendered dynamically -->
-      </div>
+      <div id="admin-viewport" class="bg-slate-900/70 border border-slate-800 rounded-2xl overflow-hidden flex flex-col lg:flex-row min-h-[720px] shadow-2xl"></div>
     </section>
 
   </main>
 
-  <!-- GLOBAL INTERACTIVE MODAL DRAWER (Receipts, Top-Up, Ratings, Chat, Call) -->
+  <!-- GLOBAL INTERACTIVE MODAL DRAWER -->
   <div id="global-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
-    <div id="global-modal-card" class="w-full max-w-md bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl overflow-hidden transform transition-all">
-      <!-- Populated dynamically -->
-    </div>
+    <div id="global-modal-card" class="w-full max-w-md bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl overflow-hidden transform transition-all"></div>
   </div>
 
   <!-- TOAST NOTIFICATION CONTAINER -->
@@ -305,19 +285,70 @@
 
   <script>
     // =========================================================================
+    // SUPABASE CLOUD CLIENT CONFIGURATION
+    // =========================================================================
+    const SUPABASE_URL = 'https://vtaofhbuyimxkvshhppw.supabase.co';
+    const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_8TroO3PMoAB0G6AKHO9zUg_rXTLXmh9';
+
+    let supabaseClient = null;
+    try {
+      if (window.supabase && typeof window.supabase.createClient === 'function') {
+        supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+      }
+    } catch (err) {
+      console.warn('Supabase client initialization skipped:', err);
+    }
+
+    // Maps frontend service IDs to valid public.service_pricing(id) foreign keys
+    const DB_SERVICE_ID_MAP = {
+      tow: 'tow',
+      jump: 'battery',
+      battery: 'battery',
+      tire: 'tire',
+      hire: 'tire',
+      fuel: 'fuel',
+      rep: 'lockout',
+      diag: 'lockout',
+      more: 'lockout',
+      lockout: 'lockout'
+    };
+
+    const DB_ID_TO_FRONTEND_IDS = {
+      tow: ['tow'],
+      battery: ['jump'],
+      tire: ['tire', 'hire'],
+      fuel: ['fuel'],
+      lockout: ['more']
+    };
+
+    function setCloudSyncBadge(state, text) {
+      const dot = document.getElementById('cloud-sync-dot');
+      const label = document.getElementById('cloud-sync-label');
+      if (!dot || !label) return;
+      label.textContent = text;
+      if (state === 'online') {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+      } else if (state === 'error') {
+        dot.className = 'w-2 h-2 rounded-full bg-rose-400';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
+      }
+    }
+
+    // =========================================================================
     // CENTRAL APPLICATION STATE & PRICING PERSISTENCE
     // =========================================================================
     const PRICING_STORAGE_KEY = 'roadrescue_ng_pricing_v1';
 
     const defaultServices = [
       { id: 'tow', short: 'Tow', name: 'Tow Truck', price: 30000, eta: '15–25 mins', icon: 'truck', color: 'amber', desc: 'Heavy-duty flatbed & wheel-lift recovery for breakdowns or accidents anywhere in the city.', includes: ['Hydraulic flatbed loading', 'Up to 15km city transit', 'Insured vehicle handling'] },
-      { id: 'jump', short: 'Jump', name: 'Battery Jumpstart', price: 7000, eta: '10–15 mins', icon: 'zap', color: 'emerald', desc: 'High-amp lithium jump pack boost plus digital alternator & battery health diagnostics.', includes: ['12V / 24V safe surge boost', 'Alternator voltage test', 'Terminal cleaning'] },
+      { id: 'jump', short: 'Jump', name: 'Battery Jumpstart', price: 10000, eta: '10–15 mins', icon: 'zap', color: 'emerald', desc: 'High-amp lithium jump pack boost plus digital alternator & battery health diagnostics.', includes: ['12V / 24V safe surge boost', 'Alternator voltage test', 'Terminal cleaning'] },
       { id: 'tire', short: 'Tire', name: 'Flat Tire Change', price: 8000, eta: '12–20 mins', icon: 'disc', color: 'sky', desc: 'Rapid roadside spare tire swap, lug-nut torque calibration, or tubeless puncture plug.', includes: ['Hydraulic jack lift', 'Spare wheel mounting', 'PSI pressure inflation'] },
-      { id: 'fuel', short: 'Fuel', name: 'Fuel Delivery', price: 8500, eta: '15–20 mins', icon: 'fuel', color: 'orange', desc: 'Emergency 10L PMS (Petrol) or AGO (Diesel) delivered safely in anti-static jerrycans.', includes: ['10 Liters fuel included', 'Spill-proof funneling', 'Fuel system priming'] },
+      { id: 'fuel', short: 'Fuel', name: 'Fuel Delivery', price: 12000, eta: '15–20 mins', icon: 'fuel', color: 'orange', desc: 'Emergency 10L PMS (Petrol) or AGO (Diesel) delivered safely in anti-static jerrycans.', includes: ['10 Liters fuel included', 'Spill-proof funneling', 'Fuel system priming'] },
       { id: 'rep', short: 'Rep', name: 'Mobile Mechanic', price: 15000, eta: '20–30 mins', icon: 'wrench', color: 'indigo', desc: 'Certified technician dispatched for belts, overheating, starter motor, or brake fixes.', includes: ['On-spot fault troubleshooting', 'Minor part replacement', '30-day workmanship warranty'] },
       { id: 'diag', short: 'Diag', name: 'OBD Diagnostics', price: 10000, eta: '15–25 mins', icon: 'cpu', color: 'purple', desc: 'Full-system ECU computer scan to clear check-engine codes and pinpoint sensor faults.', includes: ['Live sensor telemetry scan', 'PDF diagnostic report', 'Error code reset'] },
-      { id: 'hire', short: 'Hire', name: 'Tire Hire', price: 6000, eta: '20–30 mins', icon: 'circle-dot', color: 'amber', isHire: true, desc: 'Temporary spare tire rental when you have no spare wheel.' },
-      { id: 'more', short: 'More', name: 'Key Lockout & Winch', price: 12000, eta: '15–25 mins', icon: 'key-round', color: 'rose', desc: 'Damage-free car door unlocking and mud/drainage winch extraction.', includes: ['Zero-scratch air wedge entry', '4x4 winch recovery', '24/7 rapid response'] }
+      { id: 'hire', short: 'Hire', name: 'Tire Hire', price: 8000, eta: '20–30 mins', icon: 'circle-dot', color: 'amber', isHire: true, desc: 'Temporary spare tire rental when you have no spare wheel.' },
+      { id: 'more', short: 'More', name: 'Key Lockout & Winch', price: 15000, eta: '15–25 mins', icon: 'key-round', color: 'rose', desc: 'Damage-free car door unlocking and mud/drainage winch extraction.', includes: ['Zero-scratch air wedge entry', '4x4 winch recovery', '24/7 rapid response'] }
     ];
 
     function loadSavedPricing() {
@@ -336,15 +367,13 @@
       });
       const payload = {
         servicePrices,
-        tireDailyRate: Number(appState.tireHire.dailyRate) || 6000,
+        tireDailyRate: Number(appState.tireHire.dailyRate) || 8000,
         calloutFee: Number(appState.locationData.calloutFee) || 5000,
         distanceCost: Number(appState.locationData.distanceCost) || 4000
       };
       try {
         localStorage.setItem(PRICING_STORAGE_KEY, JSON.stringify(payload));
-      } catch (e) {
-        // Ignore storage quota/private mode errors
-      }
+      } catch (e) {}
     }
 
     const savedPricing = loadSavedPricing();
@@ -356,7 +385,7 @@
     }));
 
     const appState = {
-      workspace: 'customer', // 'customer' | 'driver' | 'admin'
+      workspace: 'customer',
       customerScreen: 'splash',
       onboardingIndex: 0,
       authMode: 'signup',
@@ -364,7 +393,7 @@
       unreadNotifications: 2,
       notifications: [
         { id: 1, title: 'Welcome to RoadRescue NG', body: 'Your account is verified for instant Lagos & Abuja dispatch.', time: '2m ago', unread: true },
-        { id: 2, title: '24/7 Tire Hire Available', body: 'Rent calibrated spare tires from ₦6,000/day with free mounting.', time: '1h ago', unread: true }
+        { id: 2, title: 'Supabase Cloud Sync Ready', body: 'Live Naira rates and SOS dispatches sync automatically across devices.', time: 'Just now', unread: true }
       ],
 
       services: initialServices,
@@ -384,7 +413,7 @@
       tireHire: {
         size: '205/55R16',
         days: 2,
-        dailyRate: savedPricing && typeof savedPricing.tireDailyRate === 'number' ? savedPricing.tireDailyRate : 6000,
+        dailyRate: savedPricing && typeof savedPricing.tireDailyRate === 'number' ? savedPricing.tireDailyRate : 8000,
         installation: true,
         terms: true
       },
@@ -392,6 +421,7 @@
       checkoutMode: 'service',
       paymentMethod: 'Card',
       isProcessingPayment: false,
+      activeCloudDispatchId: null,
       tracking: {
         etaMinutes: 10,
         progress: 0.25,
@@ -399,6 +429,7 @@
         plate: 'ABC-123XY',
         rating: '4.9',
         truckModel: 'JAC Flatbed Tow Truck',
+        statusText: 'Responder En Route',
         chatMessages: [
           { sender: 'driver', text: 'Hello Mohammed! I have received your dispatch and I am en route to Lekki Phase 1.', time: '9:41 AM' }
         ]
@@ -406,8 +437,8 @@
 
       bookings: [
         { id: 'RR-8921', service: 'Tow Truck', amount: 39000, status: 'Completed', date: '14 Nov 2026', pickup: 'Third Mainland Bridge, Lagos', driver: 'John Driver', plate: 'ABC-123XY', rated: 5 },
-        { id: 'RR-8840', service: 'Jumpstart', amount: 7000, status: 'Completed', date: '08 Nov 2026', pickup: 'Ikeja City Mall, Alausa', driver: 'Chidi Okafor', plate: 'KJA-409AA', rated: 5 },
-        { id: 'RR-9012', service: 'Tire Hire (205/55R16 • 2d)', amount: 12000, status: 'Active', date: '18 Nov 2026', pickup: 'Admiralty Way, Lekki', driver: 'Musa Ibrahim', plate: 'LND-772MK', rated: null }
+        { id: 'RR-8840', service: 'Jumpstart', amount: 10000, status: 'Completed', date: '08 Nov 2026', pickup: 'Ikeja City Mall, Alausa', driver: 'Chidi Okafor', plate: 'KJA-409AA', rated: 5 },
+        { id: 'RR-9012', service: 'Tire Hire (205/55R16 • 2d)', amount: 16000, status: 'Active', date: '18 Nov 2026', pickup: 'Admiralty Way, Lekki', driver: 'Musa Ibrahim', plate: 'LND-772MK', rated: null }
       ],
 
       user: {
@@ -427,11 +458,12 @@
       driverOnline: true,
       driverScreen: 'jobs',
       driverQueue: [
-        { id: 'JOB-401', service: 'Tow', distance: '2.3km', payout: 30000, customer: 'Mohammed Jamal', phone: '0803 555 0194', pickup: 'Admiralty Way, Lekki Phase 1', vehicle: 'Sedan (Toyota Camry)', notes: "Car won't start" },
-        { id: 'JOB-402', service: 'Jumpstart', distance: '1.1km', payout: 4000, customer: 'Amina Yusuf', phone: '0809 442 1180', pickup: 'Ozumba Mbadiwe Ave, VI', vehicle: 'SUV (Honda CR-V)', notes: 'Battery drained overnight' }
+        { id: 'JOB-401', dbId: null, service: 'Tow', distance: '2.3km', payout: 30000, customer: 'Mohammed Jamal', phone: '0803 555 0194', pickup: 'Admiralty Way, Lekki Phase 1', vehicle: 'Sedan (Toyota Camry)', notes: "Car won't start" },
+        { id: 'JOB-402', dbId: null, service: 'Jumpstart', distance: '1.1km', payout: 10000, customer: 'Amina Yusuf', phone: '0809 442 1180', pickup: 'Ozumba Mbadiwe Ave, VI', vehicle: 'SUV (Honda CR-V)', notes: 'Battery drained overnight' }
       ],
       driverActiveJob: {
         id: 'JOB-401',
+        dbId: null,
         service: 'Tow',
         customer: 'Mohammed',
         fullCustomer: 'Mohammed Jamal',
@@ -456,7 +488,7 @@
         ]
       },
 
-      adminTab: 'Dashboard', // 'Dashboard' | 'Pricing' | 'Users' | 'Drivers' | 'Reports'
+      adminTab: 'Dashboard',
       adminSearch: '',
       adminStatusFilter: 'All',
       selectedFleetUnit: 0,
@@ -483,7 +515,221 @@
     appState.selectedService = appState.services[0];
 
     // =========================================================================
-    // PRICING EDITOR ACTIONS
+    // SUPABASE CLOUD SYNC FUNCTIONS
+    // =========================================================================
+    function applyCloudPricingRows(rows) {
+      if (!Array.isArray(rows) || rows.length === 0) return;
+      rows.forEach(row => {
+        const priceVal = Number(row.price_ngn);
+        if (Number.isNaN(priceVal)) return;
+        const frontendIds = DB_ID_TO_FRONTEND_IDS[row.id] || [row.id];
+        frontendIds.forEach(fid => {
+          const srv = appState.services.find(s => s.id === fid);
+          if (srv) {
+            srv.price = priceVal;
+            if (srv.isHire) {
+              appState.tireHire.dailyRate = priceVal;
+            }
+          }
+        });
+      });
+      if (appState.selectedService) {
+        const refreshed = appState.services.find(s => s.id === appState.selectedService.id);
+        if (refreshed) appState.selectedService = refreshed;
+      }
+      savePricingToStorage();
+    }
+
+    function formatCloudRowToJob(row) {
+      const shortCode = 'RR-' + String(row.id || '').slice(0, 4).toUpperCase();
+      const serviceLabels = {
+        tow: 'Tow Truck',
+        battery: 'Battery Jumpstart',
+        tire: 'Flat Tire Change',
+        fuel: 'Fuel Delivery',
+        lockout: 'Key Lockout & Winch'
+      };
+      const label = serviceLabels[row.service_id] || (row.service_id || 'Rescue');
+      return {
+        id: shortCode,
+        dbId: row.id,
+        service: label,
+        distance: '1.6km',
+        payout: Number(row.quoted_price_ngn) || 15000,
+        customer: row.customer_name || 'Motorist',
+        phone: row.customer_phone || '0803 000 0000',
+        pickup: row.location_text || 'Lagos',
+        vehicle: 'Registered Vehicle',
+        notes: 'Live cloud dispatch',
+        status: row.status || 'pending',
+        createdAt: row.created_at
+      };
+    }
+
+    async function syncFromSupabase() {
+      if (!supabaseClient) {
+        setCloudSyncBadge('error', 'Offline Mode');
+        return;
+      }
+      try {
+        // 1. Fetch live service_pricing
+        const { data: pricingRows, error: pricingErr } = await supabaseClient
+          .from('service_pricing')
+          .select('*');
+
+        if (pricingErr) throw pricingErr;
+        if (pricingRows && pricingRows.length > 0) {
+          applyCloudPricingRows(pricingRows);
+        }
+
+        // 2. Fetch recent dispatch_requests
+        const { data: dispatchRows, error: dispatchErr } = await supabaseClient
+          .from('dispatch_requests')
+          .select('*')
+          .order('created_at', { ascending: false })
+          .limit(20);
+
+        if (dispatchErr) throw dispatchErr;
+        if (dispatchRows && dispatchRows.length > 0) {
+          const pendingJobs = dispatchRows
+            .filter(r => r.status === 'pending')
+            .map(formatCloudRowToJob);
+
+          if (pendingJobs.length > 0) {
+            appState.driverQueue = pendingJobs;
+            updateDriverBadges();
+          }
+
+          const cloudBookings = dispatchRows.map(r => {
+            const mapped = formatCloudRowToJob(r);
+            const uiStatus = r.status === 'completed' ? 'Completed' : (r.status === 'cancelled' ? 'Cancelled' : 'Active');
+            const dateStr = r.created_at
+              ? new Date(r.created_at).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
+              : 'Today';
+            return {
+              id: mapped.id,
+              dbId: r.id,
+              service: mapped.service,
+              amount: mapped.payout,
+              status: uiStatus,
+              date: dateStr,
+              pickup: mapped.pickup,
+              driver: 'John Driver',
+              plate: 'ABC-123XY',
+              rated: null
+            };
+          });
+
+          const existingDbIds = new Set(cloudBookings.map(b => b.dbId));
+          const localFallback = appState.bookings.filter(b => !b.dbId || !existingDbIds.has(b.dbId));
+          appState.bookings = [...cloudBookings, ...localFallback].slice(0, 25);
+        }
+
+        setCloudSyncBadge('online', 'Supabase Live Sync');
+        renderCurrentWorkspace();
+      } catch (err) {
+        console.error('Supabase fetch error:', err);
+        setCloudSyncBadge('error', 'Sync Retrying...');
+      }
+    }
+
+    function subscribeToSupabaseRealtime() {
+      if (!supabaseClient) return;
+      supabaseClient
+        .channel('roadrescue-live-channel')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'service_pricing' }, payload => {
+          if (payload.new) {
+            applyCloudPricingRows([payload.new]);
+            renderCurrentWorkspace();
+            showToast('Live Tariff Updated', `${payload.new.service_name}: ${formatNaira(payload.new.price_ngn)}`, 'emerald');
+          }
+        })
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'dispatch_requests' }, payload => {
+          if (!payload.new) return;
+          const job = formatCloudRowToJob(payload.new);
+          if (!appState.driverQueue.some(j => j.dbId === job.dbId)) {
+            appState.driverQueue.unshift(job);
+            updateDriverBadges();
+          }
+          if (!appState.bookings.some(b => b.dbId === job.dbId)) {
+            appState.bookings.unshift({
+              id: job.id,
+              dbId: job.dbId,
+              service: job.service,
+              amount: job.payout,
+              status: 'Active',
+              date: 'Just now',
+              pickup: job.pickup,
+              driver: 'John Driver',
+              plate: 'ABC-123XY',
+              rated: null
+            });
+          }
+          renderCurrentWorkspace();
+          showToast('New SOS Dispatch!', `${job.service} requested at ${job.pickup}`, 'amber');
+        })
+        .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'dispatch_requests' }, payload => {
+          if (!payload.new) return;
+          const updated = payload.new;
+          if (updated.status !== 'pending') {
+            appState.driverQueue = appState.driverQueue.filter(j => j.dbId !== updated.id);
+            updateDriverBadges();
+          }
+          const bMatch = appState.bookings.find(b => b.dbId === updated.id);
+          if (bMatch) {
+            bMatch.status = updated.status === 'completed' ? 'Completed' : (updated.status === 'cancelled' ? 'Cancelled' : 'Active');
+          }
+          if (appState.activeCloudDispatchId === updated.id) {
+            const statusLabels = {
+              accepted: 'Responder Accepted • En Route',
+              started: 'Technician Working On-Site',
+              completed: 'Rescue Completed!',
+              cancelled: 'Dispatch Cancelled'
+            };
+            appState.tracking.statusText = statusLabels[updated.status] || 'Responder En Route';
+            if (updated.status === 'started') appState.tracking.etaMinutes = 1;
+          }
+          renderCurrentWorkspace();
+        })
+        .subscribe(status => {
+          if (status === 'SUBSCRIBED') {
+            setCloudSyncBadge('online', 'Supabase Live Sync');
+          }
+        });
+    }
+
+    async function pushDispatchToSupabase(payload) {
+      if (!supabaseClient) return null;
+      try {
+        const { data, error } = await supabaseClient
+          .from('dispatch_requests')
+          .insert([payload])
+          .select()
+          .single();
+        if (error) throw error;
+        return data;
+      } catch (err) {
+        console.error('Supabase dispatch insert error:', err);
+        showToast('Cloud Sync Notice', 'Saved locally; check Supabase connection.', 'amber');
+        return null;
+      }
+    }
+
+    async function updateDispatchStatusInSupabase(dbId, newStatus) {
+      if (!supabaseClient || !dbId) return;
+      try {
+        const { error } = await supabaseClient
+          .from('dispatch_requests')
+          .update({ status: newStatus })
+          .eq('id', dbId);
+        if (error) throw error;
+      } catch (err) {
+        console.error('Supabase status update error:', err);
+      }
+    }
+
+    // =========================================================================
+    // PRICING EDITOR ACTIONS (SAVES TO SUPABASE + LOCALSTORAGE)
     // =========================================================================
     function updateServicePriceDraft(serviceId, rawVal) {
       const parsed = Math.max(0, Number(rawVal) || 0);
@@ -499,7 +745,7 @@
       }
     }
 
-    function saveAllAdminPrices() {
+    async function saveAllAdminPrices() {
       const hireInput = document.getElementById('price-input-hire');
       if (hireInput) {
         const hireRate = Math.max(0, Number(hireInput.value) || 0);
@@ -521,23 +767,54 @@
       savePricingToStorage();
       renderCustomerApp();
       renderAdminDashboard();
-      showToast('Pricing Saved', 'Naira rates updated across Customer App & saved locally.', 'emerald');
+
+      if (supabaseClient) {
+        const getPrice = id => Number(appState.services.find(s => s.id === id)?.price) || 0;
+        const rowsToUpsert = [
+          { id: 'tow', service_name: 'Flatbed Towing', price_ngn: getPrice('tow'), updated_at: new Date().toISOString() },
+          { id: 'battery', service_name: 'Battery Jumpstart', price_ngn: getPrice('jump'), updated_at: new Date().toISOString() },
+          { id: 'tire', service_name: 'Flat Tire Change', price_ngn: getPrice('tire'), updated_at: new Date().toISOString() },
+          { id: 'fuel', service_name: 'Emergency Fuel Delivery', price_ngn: getPrice('fuel'), updated_at: new Date().toISOString() },
+          { id: 'lockout', service_name: 'Vehicle Lockout', price_ngn: getPrice('more'), updated_at: new Date().toISOString() }
+        ];
+        const { error } = await supabaseClient
+          .from('service_pricing')
+          .upsert(rowsToUpsert, { onConflict: 'id' });
+
+        if (error) {
+          console.error('Supabase pricing save error:', error);
+          showToast('Saved Locally Only', 'Could not sync prices to Supabase right now.', 'amber');
+          return;
+        }
+      }
+
+      showToast('Cloud Pricing Saved', 'Naira rates updated in Supabase & across all apps.', 'emerald');
     }
 
-    function resetDefaultAdminPrices() {
+    async function resetDefaultAdminPrices() {
       appState.services = defaultServices.map(srv => ({ ...srv }));
       appState.selectedService = appState.services[0];
-      appState.tireHire.dailyRate = 6000;
+      appState.tireHire.dailyRate = 8000;
       appState.locationData.calloutFee = 5000;
       appState.locationData.distanceCost = 4000;
       try {
         localStorage.removeItem(PRICING_STORAGE_KEY);
-      } catch (e) {
-        // Ignore
+      } catch (e) {}
+
+      if (supabaseClient) {
+        const defaultsUpsert = [
+          { id: 'tow', service_name: 'Flatbed Towing', price_ngn: 30000, updated_at: new Date().toISOString() },
+          { id: 'battery', service_name: 'Battery Jumpstart', price_ngn: 10000, updated_at: new Date().toISOString() },
+          { id: 'tire', service_name: 'Flat Tire Change', price_ngn: 8000, updated_at: new Date().toISOString() },
+          { id: 'fuel', service_name: 'Emergency Fuel Delivery', price_ngn: 12000, updated_at: new Date().toISOString() },
+          { id: 'lockout', service_name: 'Vehicle Lockout', price_ngn: 15000, updated_at: new Date().toISOString() }
+        ];
+        await supabaseClient.from('service_pricing').upsert(defaultsUpsert, { onConflict: 'id' });
       }
+
       renderCustomerApp();
       renderAdminDashboard();
-      showToast('Prices Reset', 'Restored default Naira pricing.', 'amber');
+      showToast('Prices Reset', 'Restored default Naira pricing in cloud.', 'amber');
     }
 
     // =========================================================================
@@ -868,16 +1145,16 @@
                 ${isSignup ? `
                   <div>
                     <label class="block text-[11px] font-semibold text-slate-400 mb-1">Full Name</label>
-                    <input type="text" value="Mohammed Jamal" class="w-full bg-slate-900 border border-slate-700 focus:border-amber-500 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none" />
+                    <input type="text" value="${appState.user.name}" onchange="appState.user.name=this.value" class="w-full bg-slate-900 border border-slate-700 focus:border-amber-500 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none" />
                   </div>
                   <div>
                     <label class="block text-[11px] font-semibold text-slate-400 mb-1">Phone Number (+234)</label>
-                    <input type="tel" value="0803 555 0194" class="w-full bg-slate-900 border border-slate-700 focus:border-amber-500 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none" />
+                    <input type="tel" value="${appState.user.phone}" onchange="appState.user.phone=this.value" class="w-full bg-slate-900 border border-slate-700 focus:border-amber-500 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none" />
                   </div>
                 ` : ''}
                 <div>
                   <label class="block text-[11px] font-semibold text-slate-400 mb-1">Email Address</label>
-                  <input type="email" value="mohammed.jamal@lagosmail.ng" class="w-full bg-slate-900 border border-slate-700 focus:border-amber-500 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none" />
+                  <input type="email" value="${appState.user.email}" onchange="appState.user.email=this.value" class="w-full bg-slate-900 border border-slate-700 focus:border-amber-500 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none" />
                 </div>
                 <div>
                   <label class="block text-[11px] font-semibold text-slate-400 mb-1">Password</label>
@@ -885,7 +1162,7 @@
                 </div>
               </div>
 
-              <button onclick="showToast('Welcome Back, Mohammed!', 'Signed in to RoadRescue NG Lagos.', 'emerald'); setCustomerScreen('home');" class="w-full mt-5 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs shadow-lg shadow-amber-500/20 transition-all">
+              <button onclick="showToast('Welcome Back, ${appState.user.name.split(' ')[0]}!', 'Signed in to RoadRescue NG Lagos.', 'emerald'); setCustomerScreen('home');" class="w-full mt-5 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs shadow-lg shadow-amber-500/20 transition-all">
                 ${isSignup ? 'Create Account' : 'Log In to Account'}
               </button>
 
@@ -895,14 +1172,14 @@
                 <div class="border-t border-slate-800 w-full"></div>
               </div>
 
-              <button onclick="showToast('Google SSO Verified', 'Authenticated as Mohammed Jamal', 'emerald'); setCustomerScreen('home');" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-white font-semibold text-xs flex items-center justify-center gap-2 transition-all">
+              <button onclick="showToast('Google SSO Verified', 'Authenticated as ${appState.user.name}', 'emerald'); setCustomerScreen('home');" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-white font-semibold text-xs flex items-center justify-center gap-2 transition-all">
                 <span class="w-4 h-4 rounded-full bg-white text-slate-950 font-extrabold text-[10px] flex items-center justify-center">G</span>
                 <span>Continue with Google</span>
               </button>
             </div>
 
             <button onclick="setCustomerScreen('home')" class="w-full py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-[11px] font-semibold hover:bg-emerald-500/20">
-              ⚡ Quick Demo Login (Mohammed Jamal)
+              ⚡ Quick Demo Login (${appState.user.name})
             </button>
           </div>
         `;
@@ -915,7 +1192,7 @@
                 MJ
               </div>
               <div class="text-left">
-                <div class="text-[11px] font-bold text-white group-hover:text-amber-400 transition-colors">Mohammed</div>
+                <div class="text-[11px] font-bold text-white group-hover:text-amber-400 transition-colors">${appState.user.name.split(' ')[0]}</div>
                 <div class="text-[10px] text-slate-400 flex items-center gap-0.5">
                   <i data-lucide="map-pin" class="w-2.5 h-2.5 text-amber-400"></i> Lekki Phase 1
                 </div>
@@ -1213,7 +1490,7 @@
                 </button>
                 <div class="px-3 py-1.5 rounded-full bg-slate-950/95 border border-emerald-500/40 flex items-center gap-2 shadow-lg">
                   <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-                  <span class="text-[11px] font-bold text-white">Responder En Route</span>
+                  <span class="text-[11px] font-bold text-white">${tr.statusText}</span>
                 </div>
                 <button onclick="advanceTrackingDemo()" title="Simulate truck closer" class="px-2.5 py-1 rounded-lg bg-slate-900/90 border border-slate-700 text-[10px] font-bold text-amber-400">
                   +Fast-Fwd
@@ -1271,7 +1548,7 @@
                   <i data-lucide="message-square" class="w-3.5 h-3.5"></i>
                   <span>Chat</span>
                 </button>
-                <button onclick="showToast('Rescue Cancelled', 'Dispatch cancelled without penalty.', 'amber'); setCustomerScreen('home');" class="py-2.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-400 font-bold text-xs flex items-center justify-center gap-1.5">
+                <button onclick="cancelCustomerLiveDispatch()" class="py-2.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-400 font-bold text-xs flex items-center justify-center gap-1.5">
                   <i data-lucide="x" class="w-3.5 h-3.5"></i>
                   <span>Cancel</span>
                 </button>
@@ -1417,7 +1694,7 @@
 
             <button onclick="processCustomerCheckout(${total})" class="w-full py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-display font-extrabold text-xs shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2">
               <i data-lucide="lock" class="w-3.5 h-3.5"></i>
-              <span>${appState.isProcessingPayment ? 'Authorizing Payment...' : 'Pay Now • ' + formatNaira(total)}</span>
+              <span>${appState.isProcessingPayment ? 'Dispatching to Cloud...' : 'Pay Now • ' + formatNaira(total)}</span>
             </button>
           </div>
         `;
@@ -1436,7 +1713,7 @@
                   <div>
                     <div class="flex items-center gap-2">
                       <span class="font-display font-bold text-sm text-white">${b.service}</span>
-                      <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${b.status === 'Active' ? 'bg-amber-500/15 text-amber-400 border border-amber-500/30' : 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'}">
+                      <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${b.status === 'Active' ? 'bg-amber-500/15 text-amber-400 border border-amber-500/30' : (b.status === 'Cancelled' ? 'bg-rose-500/15 text-rose-400 border border-rose-500/30' : 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30')}">
                         ${b.status}
                       </span>
                     </div>
@@ -1475,7 +1752,7 @@
               <div class="text-xs font-bold uppercase opacity-80">Available Balance</div>
               <div class="font-display font-extrabold text-3xl mt-1">${formatNaira(appState.walletBalance)}</div>
               <div class="mt-4 flex items-center justify-between text-[11px] font-bold">
-                <span>Mohammed Jamal</span>
+                <span>${appState.user.name}</span>
                 <span>NGN •••• 0194</span>
               </div>
             </div>
@@ -1648,9 +1925,12 @@
               <div class="bg-slate-900 border border-slate-800 hover:border-amber-500/40 rounded-2xl p-4 space-y-3 transition-all">
                 <div class="flex items-start justify-between">
                   <div>
-                    <span class="inline-block px-2 py-0.5 rounded bg-amber-500/15 text-amber-400 font-bold text-[10px] uppercase mb-1">
-                      ${job.distance} away
-                    </span>
+                    <div class="flex items-center gap-1.5 mb-1">
+                      <span class="inline-block px-2 py-0.5 rounded bg-amber-500/15 text-amber-400 font-bold text-[10px] uppercase">
+                        ${job.distance} away
+                      </span>
+                      ${job.dbId ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 font-bold text-[9px]">CLOUD LIVE</span>' : ''}
+                    </div>
                     <h3 class="font-display font-bold text-base text-white">${job.service}</h3>
                     <p class="text-[11px] text-slate-400 mt-0.5">${job.pickup}</p>
                   </div>
@@ -1794,7 +2074,7 @@
     }
 
     // =========================================================================
-    // ADMIN DASHBOARD RENDERER (INCLUDES PRICING EDITOR)
+    // ADMIN DASHBOARD RENDERER (INCLUDES CLOUD PRICING EDITOR)
     // =========================================================================
     function renderAdminDashboard() {
       const vp = document.getElementById('admin-viewport');
@@ -1807,7 +2087,7 @@
         { id: 'Reports', icon: 'bar-chart-3' }
       ];
 
-      const revenueToday = 350000 + appState.bookings.filter(b => b.id.startsWith('RR-99')).reduce((acc, b) => acc + b.amount, 0);
+      const revenueToday = 350000 + appState.bookings.filter(b => b.dbId || b.id.startsWith('RR-99')).reduce((acc, b) => acc + b.amount, 0);
       const activeJobsCount = 11 + appState.bookings.filter(b => b.status === 'Active').length;
       const filteredBookings = appState.bookings.filter(b => {
         const matchesSearch = b.service.toLowerCase().includes(appState.adminSearch.toLowerCase()) ||
@@ -1849,8 +2129,8 @@
 
           <div class="hidden lg:block mt-6 p-3.5 rounded-2xl bg-slate-900 border border-slate-800 space-y-2">
             <div class="flex items-center justify-between text-[11px]">
-              <span class="text-slate-400">Server Latency</span>
-              <span class="text-emerald-400 font-bold">18 ms</span>
+              <span class="text-slate-400">Database</span>
+              <span class="text-emerald-400 font-bold">Supabase PG</span>
             </div>
             <div class="flex items-center justify-between text-[11px]">
               <span class="text-slate-400">Active Zones</span>
@@ -1877,7 +2157,7 @@
                   <i data-lucide="activity" class="w-4 h-4 text-amber-400"></i>
                 </div>
                 <div class="font-display font-extrabold text-2xl text-white">${activeJobsCount}</div>
-                <div class="text-[11px] text-amber-400 mt-1 font-semibold">4 Tow • 5 Jump • 3 Tire</div>
+                <div class="text-[11px] text-amber-400 mt-1 font-semibold">Live Cloud Queue</div>
               </div>
 
               <div class="bg-slate-950/90 border border-slate-800 rounded-2xl p-4">
@@ -1959,7 +2239,7 @@
               <div class="p-4 border-b border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                   <h3 class="font-display font-bold text-sm text-white">Recent Bookings</h3>
-                  <p class="text-[11px] text-slate-400">Live emergency dispatches across Lagos &amp; Abuja</p>
+                  <p class="text-[11px] text-slate-400">Live emergency dispatches synced with Supabase</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
                   <input type="text" value="${appState.adminSearch}" oninput="appState.adminSearch=this.value; renderAdminDashboard();" placeholder="Search ID, service, driver..." class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-white outline-none focus:border-amber-500" />
@@ -1992,7 +2272,7 @@
                         <td class="py-3 px-4 text-slate-300">${b.driver}</td>
                         <td class="py-3 px-4 font-bold text-white">${formatNaira(b.amount)}</td>
                         <td class="py-3 px-4">
-                          <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${b.status === 'Active' ? 'bg-amber-500/15 text-amber-400 border border-amber-500/30' : 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'}">
+                          <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${b.status === 'Active' ? 'bg-amber-500/15 text-amber-400 border border-amber-500/30' : (b.status === 'Cancelled' ? 'bg-rose-500/15 text-rose-400 border border-rose-500/30' : 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30')}">
                             ${b.status}
                           </span>
                         </td>
@@ -2006,9 +2286,9 @@
             <div class="space-y-5">
               <div class="bg-slate-950 border border-slate-800 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                  <span class="text-[10px] font-bold uppercase tracking-wider text-amber-400">Live Tariff Configuration</span>
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-amber-400">Live Supabase Tariff Sync</span>
                   <h2 class="font-display font-bold text-lg text-white mt-0.5">Naira (₦) Pricing Editor</h2>
-                  <p class="text-xs text-slate-400 mt-1">Changes save to your browser and update Customer App service cards, Tire Hire, and checkout totals immediately.</p>
+                  <p class="text-xs text-slate-400 mt-1">Changes write directly to your Supabase <code class="text-amber-400">service_pricing</code> table and update all Customer Apps immediately.</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2.5">
                   <button onclick="resetDefaultAdminPrices()" class="px-3.5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-300">
@@ -2016,12 +2296,11 @@
                   </button>
                   <button onclick="saveAllAdminPrices()" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs shadow-lg shadow-emerald-500/20 flex items-center gap-1.5">
                     <i data-lucide="save" class="w-4 h-4"></i>
-                    <span>Save Pricing</span>
+                    <span>Save Cloud Pricing</span>
                   </button>
                 </div>
               </div>
 
-              <!-- Dispatch & Tire Hire Fees -->
               <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-2">
                   <label for="price-input-hire" class="block text-[11px] font-bold uppercase text-amber-400">Tire Hire Daily Rate (₦/day)</label>
@@ -2042,7 +2321,6 @@
                 </div>
               </div>
 
-              <!-- Roadside Services Grid -->
               <div class="bg-slate-950 border border-slate-800 rounded-2xl p-5">
                 <h3 class="font-display font-bold text-sm text-white mb-4">Roadside Services (₦)</h3>
                 <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
@@ -2158,10 +2436,10 @@
               <div class="bg-slate-950 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between">
                 <div>
                   <h3 class="font-display font-bold text-sm text-white">Monthly Financial Summary</h3>
-                  <p class="text-xs text-slate-400 mt-1">November 2026 Gross Merchandise Value</p>
+                  <p class="text-xs text-slate-400 mt-1">Gross Merchandise Value</p>
                   <div class="font-display font-extrabold text-3xl text-emerald-400 mt-4">₦9,480,000</div>
                 </div>
-                <button onclick="showToast('Report Exported', 'November_2026_RoadRescue_Audit.csv downloaded.', 'emerald')" class="mt-4 py-2.5 px-4 rounded-xl bg-amber-500 text-slate-950 font-bold text-xs self-start">
+                <button onclick="showToast('Report Exported', 'RoadRescue_Audit_Report.csv downloaded.', 'emerald')" class="mt-4 py-2.5 px-4 rounded-xl bg-amber-500 text-slate-950 font-bold text-xs self-start">
                   Download CSV Audit Report
                 </button>
               </div>
@@ -2174,7 +2452,7 @@
     }
 
     // =========================================================================
-    // INTERACTIVE FLOW ACTIONS & CROSS-APP SYNC
+    // INTERACTIVE FLOW ACTIONS & CROSS-APP CLOUD SYNC
     // =========================================================================
     function handleCustomerServiceSelect(serviceId) {
       const found = appState.services.find(s => s.id === serviceId);
@@ -2197,7 +2475,9 @@
       renderCustomerApp();
     }
 
-    function processCustomerCheckout(amount) {
+    async function processCustomerCheckout(amount) {
+      if (appState.isProcessingPayment) return;
+
       if (appState.paymentMethod === 'Wallet' && appState.walletBalance < amount) {
         showToast('Insufficient Wallet Balance', 'Please top up your wallet or select Card / Transfer.', 'amber');
         return;
@@ -2210,27 +2490,48 @@
       appState.isProcessingPayment = true;
       renderCustomerApp();
 
-      setTimeout(() => {
-        appState.isProcessingPayment = false;
-        const isTire = appState.checkoutMode === 'tire';
-        const s = appState.selectedService || appState.services[0];
-        const serviceTitle = isTire ? `Tire Hire (${appState.tireHire.size} • ${appState.tireHire.days}d)` : s.name;
-        const newId = 'RR-' + Math.floor(9900 + Math.random() * 99);
+      const isTire = appState.checkoutMode === 'tire';
+      const s = appState.selectedService || appState.services[0];
+      const serviceTitle = isTire ? `Tire Hire (${appState.tireHire.size} • ${appState.tireHire.days}d)` : s.name;
+      const mappedDbServiceId = isTire ? 'tire' : (DB_SERVICE_ID_MAP[s.id] || 'tow');
 
+      const insertedRow = await pushDispatchToSupabase({
+        customer_name: appState.user.name,
+        customer_phone: appState.user.phone,
+        location_text: `${appState.locationData.pickup} (${appState.locationData.vehicle})`,
+        service_id: mappedDbServiceId,
+        quoted_price_ngn: Math.round(amount),
+        status: 'pending'
+      });
+
+      appState.isProcessingPayment = false;
+
+      const dbId = insertedRow ? insertedRow.id : null;
+      const displayId = dbId
+        ? 'RR-' + String(dbId).slice(0, 4).toUpperCase()
+        : 'RR-' + Math.floor(9900 + Math.random() * 99);
+
+      appState.activeCloudDispatchId = dbId;
+
+      if (!appState.bookings.some(b => dbId && b.dbId === dbId)) {
         appState.bookings.unshift({
-          id: newId,
+          id: displayId,
+          dbId: dbId,
           service: serviceTitle,
           amount: amount,
           status: 'Active',
-          date: '18 Nov 2026',
+          date: 'Today',
           pickup: appState.locationData.pickup,
           driver: 'John Driver',
           plate: 'ABC-123XY',
           rated: null
         });
+      }
 
+      if (!appState.driverQueue.some(j => dbId && j.dbId === dbId)) {
         appState.driverQueue.unshift({
-          id: newId,
+          id: displayId,
+          dbId: dbId,
           service: isTire ? 'Tire Hire' : s.short,
           distance: '1.8km',
           payout: isTire ? amount : s.price,
@@ -2240,14 +2541,28 @@
           vehicle: appState.locationData.vehicle,
           notes: appState.locationData.notes
         });
-        updateDriverBadges();
+      }
+      updateDriverBadges();
 
-        appState.tracking.etaMinutes = 10;
-        appState.tracking.progress = 0.25;
+      appState.tracking.etaMinutes = 10;
+      appState.tracking.progress = 0.25;
+      appState.tracking.statusText = 'Responder En Route';
 
-        showToast('Payment Confirmed!', `${formatNaira(amount)} paid via ${appState.paymentMethod}. Responder dispatched!`, 'emerald');
-        setCustomerScreen('live_tracking');
-      }, 650);
+      showToast(
+        dbId ? 'Live SOS Dispatched!' : 'Payment Confirmed!',
+        `${formatNaira(amount)} paid via ${appState.paymentMethod}. ${dbId ? 'Synced to cloud queue!' : 'Responder dispatched!'}`,
+        'emerald'
+      );
+      setCustomerScreen('live_tracking');
+    }
+
+    async function cancelCustomerLiveDispatch() {
+      if (appState.activeCloudDispatchId) {
+        await updateDispatchStatusInSupabase(appState.activeCloudDispatchId, 'cancelled');
+        appState.activeCloudDispatchId = null;
+      }
+      showToast('Rescue Cancelled', 'Dispatch cancelled and updated in cloud.', 'amber');
+      setCustomerScreen('home');
     }
 
     function advanceTrackingDemo() {
@@ -2274,12 +2589,13 @@
       if (sideBadge) sideBadge.textContent = count;
     }
 
-    function acceptJobFromQueue(jobId) {
+    async function acceptJobFromQueue(jobId) {
       const job = appState.driverQueue.find(j => j.id === jobId);
       if (!job) return;
       appState.driverQueue = appState.driverQueue.filter(j => j.id !== jobId);
       appState.driverActiveJob = {
         id: job.id,
+        dbId: job.dbId || null,
         service: job.service,
         customer: job.customer.split(' ')[0],
         fullCustomer: job.customer,
@@ -2290,32 +2606,44 @@
         stage: 'accepted'
       };
       updateDriverBadges();
+
+      if (job.dbId) {
+        await updateDispatchStatusInSupabase(job.dbId, 'accepted');
+      }
+
       showToast('Job Accepted', `Navigating to ${job.customer} (${job.pickup}).`, 'emerald');
       setDriverScreen('active');
     }
 
-    function rejectJobFromQueue(jobId) {
+    async function rejectJobFromQueue(jobId) {
+      const job = appState.driverQueue.find(j => j.id === jobId);
       appState.driverQueue = appState.driverQueue.filter(j => j.id !== jobId);
       updateDriverBadges();
+      if (job && job.dbId) {
+        await updateDispatchStatusInSupabase(job.dbId, 'cancelled');
+      }
       renderDriverApp();
     }
 
     function resetDriverQueue() {
       appState.driverQueue = [
-        { id: 'JOB-405', service: 'Tow', distance: '2.3km', payout: 30000, customer: 'Mohammed Jamal', phone: '0803 555 0194', pickup: 'Admiralty Way, Lekki Phase 1', vehicle: 'Sedan', notes: "Car won't start" },
-        { id: 'JOB-406', service: 'Jumpstart', distance: '1.1km', payout: 4000, customer: 'Amina Yusuf', phone: '0809 442 1180', pickup: 'Ozumba Mbadiwe Ave, VI', vehicle: 'SUV', notes: 'Dead battery' }
+        { id: 'JOB-405', dbId: null, service: 'Tow', distance: '2.3km', payout: 30000, customer: 'Mohammed Jamal', phone: '0803 555 0194', pickup: 'Admiralty Way, Lekki Phase 1', vehicle: 'Sedan', notes: "Car won't start" },
+        { id: 'JOB-406', dbId: null, service: 'Jumpstart', distance: '1.1km', payout: 10000, customer: 'Amina Yusuf', phone: '0809 442 1180', pickup: 'Ozumba Mbadiwe Ave, VI', vehicle: 'SUV', notes: 'Dead battery' }
       ];
       updateDriverBadges();
       renderDriverApp();
     }
 
-    function driverStartJob() {
+    async function driverStartJob() {
       appState.driverActiveJob.stage = 'started';
+      if (appState.driverActiveJob.dbId) {
+        await updateDispatchStatusInSupabase(appState.driverActiveJob.dbId, 'started');
+      }
       showToast('Job Started', 'Customer notified that rescue service is underway.', 'amber');
       renderDriverApp();
     }
 
-    function driverCompleteJob() {
+    async function driverCompleteJob() {
       if (appState.driverActiveJob.stage !== 'completed') {
         appState.driverActiveJob.stage = 'completed';
         const payout = appState.driverActiveJob.payout;
@@ -2323,6 +2651,11 @@
         appState.driverEarnings.week += payout;
         appState.driverEarnings.completedJobs += 1;
         appState.driverEarnings.dailyBars[6].val += payout;
+
+        if (appState.driverActiveJob.dbId) {
+          await updateDispatchStatusInSupabase(appState.driverActiveJob.dbId, 'completed');
+        }
+
         showToast('Job Completed!', `${formatNaira(payout)} credited to your driver earnings.`, 'emerald');
       }
       setDriverScreen('earnings');
@@ -2529,9 +2862,11 @@
       if (appState.workspace === 'admin') renderAdminDashboard();
     }
 
-    window.onload = function () {
+    window.onload = async function () {
       renderCurrentWorkspace();
       lucide.createIcons();
+      await syncFromSupabase();
+      subscribeToSupabaseRealtime();
     };
   </script>
 </body>
