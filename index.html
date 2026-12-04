@@ -1,0 +1,2538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RoadRescue NG — Instant Roadside Assistance Platform</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              dark: '#090D16',
+              surface: '#111827',
+              card: '#1E293B',
+              amber: '#F59E0B',
+              amberHover: '#D97706',
+              emerald: '#10B981',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #090D16;
+      color: #F8FAFC;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+    h1, h2, h3, .font-display {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    /* Realistic Stylized Lagos Vector Map Pattern */
+    .lagos-map-bg {
+      background-color: #0F172A;
+      background-image:
+        radial-gradient(circle at 20% 25%, rgba(16, 185, 129, 0.08) 0%, transparent 45%),
+        radial-gradient(circle at 80% 75%, rgba(245, 158, 11, 0.09) 0%, transparent 45%),
+        linear-gradient(to right, rgba(148, 163, 184, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.06) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 28px 28px, 28px 28px;
+    }
+
+    /* Device Frame Styling */
+    .mobile-shell {
+      width: 100%;
+      max-width: 395px;
+      height: 760px;
+      border-radius: 38px;
+      border: 6px solid #1E293B;
+      box-shadow:
+        0 0 0 1px rgba(255, 255, 255, 0.08),
+        0 25px 60px -15px rgba(0, 0, 0, 0.85),
+        0 0 40px rgba(245, 158, 11, 0.08);
+      background: #0F172A;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    @media (max-width: 440px) {
+      .mobile-shell {
+        max-width: 100%;
+        height: calc(100vh - 125px);
+        min-height: 640px;
+        border-radius: 26px;
+        border-width: 3px;
+      }
+    }
+
+    /* Custom Scrollbars */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0F172A;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+
+    @keyframes pulseRing {
+      0% { transform: scale(0.85); opacity: 0.9; }
+      70% { transform: scale(2.1); opacity: 0; }
+      100% { transform: scale(2.1); opacity: 0; }
+    }
+    .pulse-ring {
+      animation: pulseRing 2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+    }
+
+    @keyframes dashFlow {
+      to { stroke-dashoffset: -24; }
+    }
+    .route-dash {
+      animation: dashFlow 1s linear infinite;
+    }
+
+    .glass-panel {
+      background: rgba(15, 23, 42, 0.82);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-amber-500 selection:text-slate-950">
+
+  <!-- TOP WORKSPACE SWITCHER BAR -->
+  <header class="sticky top-0 z-50 bg-slate-950/90 backdrop-blur-md border-b border-slate-800/80">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-slate-950 shadow-lg shadow-amber-500/20">
+          <i data-lucide="shield-alert" class="w-5 h-5 stroke-[2.5]"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <span class="font-display font-extrabold text-base tracking-tight text-white">RoadRescue</span>
+            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">NG</span>
+          </div>
+          <p class="text-[11px] text-slate-400 hidden sm:block">Lagos &amp; Abuja 24/7 Emergency Dispatch Ecosystem</p>
+        </div>
+      </div>
+
+      <!-- 3-App Role Switcher -->
+      <nav class="flex items-center bg-slate-900 p-1 rounded-xl border border-slate-800" aria-label="Application Switcher">
+        <button onclick="switchWorkspace('customer')" id="ws-btn-customer" class="px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all bg-amber-500 text-slate-950 shadow">
+          <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
+          <span>Customer App</span>
+        </button>
+        <button onclick="switchWorkspace('driver')" id="ws-btn-driver" class="px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all text-slate-300 hover:text-white">
+          <i data-lucide="truck" class="w-3.5 h-3.5"></i>
+          <span>Service Team</span>
+          <span id="driver-badge-count" class="px-1.5 py-0.2 rounded-full text-[10px] bg-amber-500/20 text-amber-400 font-bold">2</span>
+        </button>
+        <button onclick="switchWorkspace('admin')" id="ws-btn-admin" class="px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all text-slate-300 hover:text-white">
+          <i data-lucide="layout-dashboard" class="w-3.5 h-3.5"></i>
+          <span>Admin Web</span>
+        </button>
+      </nav>
+
+      <!-- Live Sync Status Pill -->
+      <div class="hidden lg:flex items-center gap-2 text-xs text-slate-400 bg-slate-900/90 px-3 py-1.5 rounded-full border border-slate-800">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span>Live Dispatch Sync Active</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN APPLICATION STAGE -->
+  <main class="flex-1 flex flex-col">
+
+    <!-- =================================================================== -->
+    <!-- 1. CUSTOMER APP STAGE                                               -->
+    <!-- =================================================================== -->
+    <section id="stage-customer" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 flex flex-col lg:flex-row items-center lg:items-start justify-center gap-8">
+      
+      <!-- Left Quick-Jump Flow Navigator (Desktop helper for testing any screen) -->
+      <aside class="hidden lg:flex flex-col w-72 shrink-0 bg-slate-900/70 border border-slate-800 rounded-2xl p-4 gap-3">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Customer Flow Screens</span>
+          <span class="text-[11px] text-amber-400 font-semibold">12 Views</span>
+        </div>
+        <div id="customer-quick-nav" class="grid grid-cols-1 gap-1">
+          <!-- Populated dynamically -->
+        </div>
+        <div class="mt-2 pt-3 border-t border-slate-800 text-[11px] text-slate-400 leading-relaxed">
+          <strong class="text-slate-200">End-to-End Sync:</strong> Booking a rescue in the Customer App immediately dispatches a live job to the <span class="text-amber-400 font-medium">Service Team App</span> and updates the <span class="text-emerald-400 font-medium">Admin Web Dashboard</span>.
+        </div>
+      </aside>
+
+      <!-- Mobile Device Prototype Shell -->
+      <div class="mobile-shell">
+        <!-- Phone Status Bar -->
+        <div class="px-6 pt-2.5 pb-1.5 flex items-center justify-between text-[11px] font-semibold text-slate-300 bg-slate-950/60 shrink-0 z-20">
+          <span>9:41</span>
+          <div class="w-20 h-4 bg-slate-950 rounded-full border border-slate-800/80"></div>
+          <div class="flex items-center gap-1.5">
+            <i data-lucide="signal" class="w-3 h-3"></i>
+            <i data-lucide="wifi" class="w-3 h-3"></i>
+            <i data-lucide="battery-charging" class="w-3.5 h-3.5 text-emerald-400"></i>
+          </div>
+        </div>
+
+        <!-- Customer Viewport Container -->
+        <div id="customer-viewport" class="flex-1 flex flex-col overflow-y-auto no-scrollbar relative">
+          <!-- Rendered dynamically -->
+        </div>
+
+        <!-- Home Gesture Bar -->
+        <div class="py-2 bg-slate-950 flex justify-center shrink-0">
+          <div class="w-28 h-1 rounded-full bg-slate-700"></div>
+        </div>
+      </div>
+
+      <!-- Mobile Quick Screen Switcher Strip (Visible on smaller screens) -->
+      <div class="lg:hidden w-full max-w-[395px] flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-2" id="customer-mobile-strip">
+        <!-- Populated dynamically -->
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 2. SERVICE TEAM (DRIVER) APP STAGE                                  -->
+    <!-- =================================================================== -->
+    <section id="stage-driver" class="hidden flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 flex-col lg:flex-row items-center lg:items-start justify-center gap-8">
+      
+      <!-- Driver App Overview Card -->
+      <aside class="hidden lg:flex flex-col w-72 shrink-0 bg-slate-900/70 border border-slate-800 rounded-2xl p-4 gap-3">
+        <div class="flex items-center gap-3 border-b border-slate-800 pb-3">
+          <div class="w-11 h-11 rounded-full bg-amber-500/20 border border-amber-500/40 flex items-center justify-center font-display font-bold text-amber-400">
+            JD
+          </div>
+          <div>
+            <div class="font-bold text-sm text-white">John Driver</div>
+            <div class="text-xs text-slate-400">Flatbed Tow • ABC-123XY</div>
+          </div>
+        </div>
+        <div class="space-y-1.5">
+          <button onclick="setDriverScreen('jobs')" class="w-full text-left px-3 py-2 rounded-xl text-xs font-medium bg-slate-800/80 hover:bg-slate-800 text-white flex items-center justify-between">
+            <span>1. Job Dispatch Queue</span>
+            <span id="sidebar-job-count" class="px-1.5 py-0.5 rounded bg-amber-500 text-slate-950 font-bold text-[10px]">2</span>
+          </button>
+          <button onclick="setDriverScreen('active')" class="w-full text-left px-3 py-2 rounded-xl text-xs font-medium bg-slate-800/80 hover:bg-slate-800 text-white flex items-center justify-between">
+            <span>2. Active Rescue Navigation</span>
+            <span class="text-[10px] text-emerald-400">GPS</span>
+          </button>
+          <button onclick="setDriverScreen('earnings')" class="w-full text-left px-3 py-2 rounded-xl text-xs font-medium bg-slate-800/80 hover:bg-slate-800 text-white flex items-center justify-between">
+            <span>3. Earnings &amp; Payouts</span>
+            <span class="text-[10px] text-slate-400">₦</span>
+          </button>
+        </div>
+        <div class="mt-2 pt-3 border-t border-slate-800 text-[11px] text-slate-400 leading-relaxed">
+          Accepting a job and clicking <strong class="text-emerald-400">Complete Job</strong> immediately updates your daily payout balance and logs the trip.
+        </div>
+      </aside>
+
+      <!-- Driver Mobile Shell -->
+      <div class="mobile-shell">
+        <!-- Phone Status Bar -->
+        <div class="px-6 pt-2.5 pb-1.5 flex items-center justify-between text-[11px] font-semibold text-slate-300 bg-slate-950/60 shrink-0 z-20">
+          <span>9:41</span>
+          <div class="w-20 h-4 bg-slate-950 rounded-full border border-slate-800/80"></div>
+          <div class="flex items-center gap-1.5">
+            <i data-lucide="signal" class="w-3 h-3"></i>
+            <i data-lucide="wifi" class="w-3 h-3"></i>
+            <i data-lucide="battery-charging" class="w-3.5 h-3.5 text-emerald-400"></i>
+          </div>
+        </div>
+
+        <!-- Driver Viewport -->
+        <div id="driver-viewport" class="flex-1 flex flex-col overflow-y-auto no-scrollbar relative">
+          <!-- Rendered dynamically -->
+        </div>
+
+        <!-- Home Gesture Bar -->
+        <div class="py-2 bg-slate-950 flex justify-center shrink-0">
+          <div class="w-28 h-1 rounded-full bg-slate-700"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 3. ADMIN DASHBOARD STAGE (FULL-WIDTH WEB APP)                       -->
+    <!-- =================================================================== -->
+    <section id="stage-admin" class="hidden flex-1 w-full max-w-[1440px] mx-auto px-3 sm:px-6 py-4 sm:py-6">
+      <div id="admin-viewport" class="bg-slate-900/70 border border-slate-800 rounded-2xl overflow-hidden flex flex-col lg:flex-row min-h-[720px] shadow-2xl">
+        <!-- Rendered dynamically -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- GLOBAL INTERACTIVE MODAL DRAWER (Receipts, Top-Up, Ratings, Chat, Call) -->
+  <div id="global-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+    <div id="global-modal-card" class="w-full max-w-md bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl overflow-hidden transform transition-all">
+      <!-- Populated dynamically -->
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION CONTAINER -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none max-w-xs w-full"></div>
+
+  <script>
+    // =========================================================================
+    // CENTRAL APPLICATION STATE & PRICING PERSISTENCE
+    // =========================================================================
+    const PRICING_STORAGE_KEY = 'roadrescue_ng_pricing_v1';
+
+    const defaultServices = [
+      { id: 'tow', short: 'Tow', name: 'Tow Truck', price: 30000, eta: '15–25 mins', icon: 'truck', color: 'amber', desc: 'Heavy-duty flatbed & wheel-lift recovery for breakdowns or accidents anywhere in the city.', includes: ['Hydraulic flatbed loading', 'Up to 15km city transit', 'Insured vehicle handling'] },
+      { id: 'jump', short: 'Jump', name: 'Battery Jumpstart', price: 7000, eta: '10–15 mins', icon: 'zap', color: 'emerald', desc: 'High-amp lithium jump pack boost plus digital alternator & battery health diagnostics.', includes: ['12V / 24V safe surge boost', 'Alternator voltage test', 'Terminal cleaning'] },
+      { id: 'tire', short: 'Tire', name: 'Flat Tire Change', price: 8000, eta: '12–20 mins', icon: 'disc', color: 'sky', desc: 'Rapid roadside spare tire swap, lug-nut torque calibration, or tubeless puncture plug.', includes: ['Hydraulic jack lift', 'Spare wheel mounting', 'PSI pressure inflation'] },
+      { id: 'fuel', short: 'Fuel', name: 'Fuel Delivery', price: 8500, eta: '15–20 mins', icon: 'fuel', color: 'orange', desc: 'Emergency 10L PMS (Petrol) or AGO (Diesel) delivered safely in anti-static jerrycans.', includes: ['10 Liters fuel included', 'Spill-proof funneling', 'Fuel system priming'] },
+      { id: 'rep', short: 'Rep', name: 'Mobile Mechanic', price: 15000, eta: '20–30 mins', icon: 'wrench', color: 'indigo', desc: 'Certified technician dispatched for belts, overheating, starter motor, or brake fixes.', includes: ['On-spot fault troubleshooting', 'Minor part replacement', '30-day workmanship warranty'] },
+      { id: 'diag', short: 'Diag', name: 'OBD Diagnostics', price: 10000, eta: '15–25 mins', icon: 'cpu', color: 'purple', desc: 'Full-system ECU computer scan to clear check-engine codes and pinpoint sensor faults.', includes: ['Live sensor telemetry scan', 'PDF diagnostic report', 'Error code reset'] },
+      { id: 'hire', short: 'Hire', name: 'Tire Hire', price: 6000, eta: '20–30 mins', icon: 'circle-dot', color: 'amber', isHire: true, desc: 'Temporary spare tire rental when you have no spare wheel.' },
+      { id: 'more', short: 'More', name: 'Key Lockout & Winch', price: 12000, eta: '15–25 mins', icon: 'key-round', color: 'rose', desc: 'Damage-free car door unlocking and mud/drainage winch extraction.', includes: ['Zero-scratch air wedge entry', '4x4 winch recovery', '24/7 rapid response'] }
+    ];
+
+    function loadSavedPricing() {
+      try {
+        const raw = localStorage.getItem(PRICING_STORAGE_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function savePricingToStorage() {
+      const servicePrices = {};
+      appState.services.forEach(s => {
+        servicePrices[s.id] = Number(s.price) || 0;
+      });
+      const payload = {
+        servicePrices,
+        tireDailyRate: Number(appState.tireHire.dailyRate) || 6000,
+        calloutFee: Number(appState.locationData.calloutFee) || 5000,
+        distanceCost: Number(appState.locationData.distanceCost) || 4000
+      };
+      try {
+        localStorage.setItem(PRICING_STORAGE_KEY, JSON.stringify(payload));
+      } catch (e) {
+        // Ignore storage quota/private mode errors
+      }
+    }
+
+    const savedPricing = loadSavedPricing();
+    const initialServices = defaultServices.map(srv => ({
+      ...srv,
+      price: savedPricing && typeof savedPricing.servicePrices?.[srv.id] === 'number'
+        ? savedPricing.servicePrices[srv.id]
+        : srv.price
+    }));
+
+    const appState = {
+      workspace: 'customer', // 'customer' | 'driver' | 'admin'
+      customerScreen: 'splash',
+      onboardingIndex: 0,
+      authMode: 'signup',
+      walletBalance: 0,
+      unreadNotifications: 2,
+      notifications: [
+        { id: 1, title: 'Welcome to RoadRescue NG', body: 'Your account is verified for instant Lagos & Abuja dispatch.', time: '2m ago', unread: true },
+        { id: 2, title: '24/7 Tire Hire Available', body: 'Rent calibrated spare tires from ₦6,000/day with free mounting.', time: '1h ago', unread: true }
+      ],
+
+      services: initialServices,
+      selectedService: null,
+
+      locationData: {
+        pickup: 'Admiralty Way, Lekki Phase 1, Lagos',
+        dropoff: 'Toyota Service Center, Victoria Island',
+        vehicle: 'Sedan (Toyota Camry)',
+        notes: "Car won't start after heavy rain",
+        pinX: 48,
+        pinY: 54,
+        calloutFee: savedPricing && typeof savedPricing.calloutFee === 'number' ? savedPricing.calloutFee : 5000,
+        distanceCost: savedPricing && typeof savedPricing.distanceCost === 'number' ? savedPricing.distanceCost : 4000
+      },
+
+      tireHire: {
+        size: '205/55R16',
+        days: 2,
+        dailyRate: savedPricing && typeof savedPricing.tireDailyRate === 'number' ? savedPricing.tireDailyRate : 6000,
+        installation: true,
+        terms: true
+      },
+
+      checkoutMode: 'service',
+      paymentMethod: 'Card',
+      isProcessingPayment: false,
+      tracking: {
+        etaMinutes: 10,
+        progress: 0.25,
+        driverName: 'John Driver',
+        plate: 'ABC-123XY',
+        rating: '4.9',
+        truckModel: 'JAC Flatbed Tow Truck',
+        chatMessages: [
+          { sender: 'driver', text: 'Hello Mohammed! I have received your dispatch and I am en route to Lekki Phase 1.', time: '9:41 AM' }
+        ]
+      },
+
+      bookings: [
+        { id: 'RR-8921', service: 'Tow Truck', amount: 39000, status: 'Completed', date: '14 Nov 2026', pickup: 'Third Mainland Bridge, Lagos', driver: 'John Driver', plate: 'ABC-123XY', rated: 5 },
+        { id: 'RR-8840', service: 'Jumpstart', amount: 7000, status: 'Completed', date: '08 Nov 2026', pickup: 'Ikeja City Mall, Alausa', driver: 'Chidi Okafor', plate: 'KJA-409AA', rated: 5 },
+        { id: 'RR-9012', service: 'Tire Hire (205/55R16 • 2d)', amount: 12000, status: 'Active', date: '18 Nov 2026', pickup: 'Admiralty Way, Lekki', driver: 'Musa Ibrahim', plate: 'LND-772MK', rated: null }
+      ],
+
+      user: {
+        name: 'Mohammed Jamal',
+        phone: '0803 555 0194',
+        email: 'mohammed.jamal@lagosmail.ng',
+        vehicles: [
+          { model: '2020 Toyota Camry SE', plate: 'LAG-492KJ', type: 'Sedan' },
+          { model: '2022 Lexus RX 350', plate: 'ABJ-810MM', type: 'SUV' }
+        ],
+        addresses: [
+          { label: 'Home', address: 'Plot 14, Admiralty Way, Lekki Phase 1, Lagos' },
+          { label: 'Office', address: 'Adeola Odeku Street, Victoria Island, Lagos' }
+        ]
+      },
+
+      driverOnline: true,
+      driverScreen: 'jobs',
+      driverQueue: [
+        { id: 'JOB-401', service: 'Tow', distance: '2.3km', payout: 30000, customer: 'Mohammed Jamal', phone: '0803 555 0194', pickup: 'Admiralty Way, Lekki Phase 1', vehicle: 'Sedan (Toyota Camry)', notes: "Car won't start" },
+        { id: 'JOB-402', service: 'Jumpstart', distance: '1.1km', payout: 4000, customer: 'Amina Yusuf', phone: '0809 442 1180', pickup: 'Ozumba Mbadiwe Ave, VI', vehicle: 'SUV (Honda CR-V)', notes: 'Battery drained overnight' }
+      ],
+      driverActiveJob: {
+        id: 'JOB-401',
+        service: 'Tow',
+        customer: 'Mohammed',
+        fullCustomer: 'Mohammed Jamal',
+        phone: '0803 555 0194',
+        pickup: 'Admiralty Way, Lekki Phase 1',
+        dropoff: 'Toyota Service Center, VI',
+        payout: 30000,
+        stage: 'accepted'
+      },
+      driverEarnings: {
+        today: 35000,
+        week: 210000,
+        completedJobs: 8,
+        dailyBars: [
+          { day: 'Mon', val: 24000 },
+          { day: 'Tue', val: 32000 },
+          { day: 'Wed', val: 18000 },
+          { day: 'Thu', val: 41000 },
+          { day: 'Fri', val: 38000 },
+          { day: 'Sat', val: 22000 },
+          { day: 'Sun', val: 35000 }
+        ]
+      },
+
+      adminTab: 'Dashboard', // 'Dashboard' | 'Pricing' | 'Users' | 'Drivers' | 'Reports'
+      adminSearch: '',
+      adminStatusFilter: 'All',
+      selectedFleetUnit: 0,
+      fleetUnits: [
+        { id: 'UNIT-01', driver: 'John Driver', plate: 'ABC-123XY', type: 'Flatbed Tow', zone: 'Lekki Phase 1', status: 'En Route', x: 54, y: 58, jobsToday: 4 },
+        { id: 'UNIT-02', driver: 'Chidi Okafor', plate: 'KJA-409AA', type: 'Rapid Response Van', zone: 'Ikeja GRA', status: 'Available', x: 28, y: 26, jobsToday: 5 },
+        { id: 'UNIT-03', driver: 'Musa Ibrahim', plate: 'LND-772MK', type: 'Mobile Tire Unit', zone: 'Victoria Island', status: 'Active Job', x: 46, y: 72, jobsToday: 3 },
+        { id: 'UNIT-04', driver: 'Tunde Bakare', plate: 'FST-902PL', type: 'Heavy Tow Truck', zone: 'Yaba / Mainland', status: 'Available', x: 38, y: 42, jobsToday: 2 }
+      ],
+      adminUsers: [
+        { name: 'Mohammed Jamal', phone: '0803 555 0194', city: 'Lagos', trips: 12, spent: '₦184,000', status: 'Verified' },
+        { name: 'Amina Yusuf', phone: '0809 442 1180', city: 'Abuja', trips: 5, spent: '₦48,500', status: 'Verified' },
+        { name: 'Ngozi Eze', phone: '0802 910 3341', city: 'Lagos', trips: 8, spent: '₦112,000', status: 'Verified' },
+        { name: 'Babajide Cole', phone: '0814 778 9021', city: 'Lagos', trips: 3, spent: '₦29,000', status: 'Active' }
+      ],
+      adminDrivers: [
+        { name: 'John Driver', plate: 'ABC-123XY', specialty: 'Tow Truck', rating: '4.9 ★', online: true, earnings: '₦210,000' },
+        { name: 'Chidi Okafor', plate: 'KJA-409AA', specialty: 'Jumpstart & Diag', rating: '4.8 ★', online: true, earnings: '₦165,000' },
+        { name: 'Musa Ibrahim', plate: 'LND-772MK', specialty: 'Tire Hire & Repair', rating: '4.9 ★', online: true, earnings: '₦192,000' },
+        { name: 'Tunde Bakare', plate: 'FST-902PL', specialty: 'Heavy Recovery', rating: '4.7 ★', online: true, earnings: '₦148,000' }
+      ]
+    };
+
+    appState.selectedService = appState.services[0];
+
+    // =========================================================================
+    // PRICING EDITOR ACTIONS
+    // =========================================================================
+    function updateServicePriceDraft(serviceId, rawVal) {
+      const parsed = Math.max(0, Number(rawVal) || 0);
+      const srv = appState.services.find(s => s.id === serviceId);
+      if (srv) {
+        srv.price = parsed;
+        if (srv.isHire) {
+          appState.tireHire.dailyRate = parsed;
+        }
+        if (appState.selectedService && appState.selectedService.id === serviceId) {
+          appState.selectedService = srv;
+        }
+      }
+    }
+
+    function saveAllAdminPrices() {
+      const hireInput = document.getElementById('price-input-hire');
+      if (hireInput) {
+        const hireRate = Math.max(0, Number(hireInput.value) || 0);
+        appState.tireHire.dailyRate = hireRate;
+        const hireService = appState.services.find(s => s.isHire);
+        if (hireService) hireService.price = hireRate;
+      }
+
+      const calloutInput = document.getElementById('price-input-callout');
+      if (calloutInput) {
+        appState.locationData.calloutFee = Math.max(0, Number(calloutInput.value) || 0);
+      }
+
+      const distInput = document.getElementById('price-input-distance');
+      if (distInput) {
+        appState.locationData.distanceCost = Math.max(0, Number(distInput.value) || 0);
+      }
+
+      savePricingToStorage();
+      renderCustomerApp();
+      renderAdminDashboard();
+      showToast('Pricing Saved', 'Naira rates updated across Customer App & saved locally.', 'emerald');
+    }
+
+    function resetDefaultAdminPrices() {
+      appState.services = defaultServices.map(srv => ({ ...srv }));
+      appState.selectedService = appState.services[0];
+      appState.tireHire.dailyRate = 6000;
+      appState.locationData.calloutFee = 5000;
+      appState.locationData.distanceCost = 4000;
+      try {
+        localStorage.removeItem(PRICING_STORAGE_KEY);
+      } catch (e) {
+        // Ignore
+      }
+      renderCustomerApp();
+      renderAdminDashboard();
+      showToast('Prices Reset', 'Restored default Naira pricing.', 'amber');
+    }
+
+    // =========================================================================
+    // UTILITY HELPERS
+    // =========================================================================
+    function formatNaira(num) {
+      return '₦' + Number(num).toLocaleString('en-NG');
+    }
+
+    function formatShortK(num) {
+      const n = Number(num) || 0;
+      if (n >= 1000 && n % 1000 === 0) return '₦' + (n / 1000) + 'k';
+      if (n >= 1000) return '₦' + (n / 1000).toFixed(1).replace(/\.0$/, '') + 'k';
+      return formatNaira(n);
+    }
+
+    function showToast(title, message, type = 'amber') {
+      const container = document.getElementById('toast-container');
+      const id = 'toast-' + Date.now();
+      const accent = type === 'emerald' ? 'border-emerald-500/50 text-emerald-400' : 'border-amber-500/50 text-amber-400';
+      const icon = type === 'emerald' ? 'check-circle-2' : 'bell-ring';
+
+      const el = document.createElement('div');
+      el.id = id;
+      el.className = `pointer-events-auto bg-slate-900/95 backdrop-blur-md border ${accent} rounded-xl p-3.5 shadow-2xl flex items-start gap-3 transition-all duration-300 translate-y-2 opacity-0`;
+      el.innerHTML = `
+        <i data-lucide="${icon}" class="w-4 h-4 shrink-0 mt-0.5"></i>
+        <div class="flex-1 min-w-0">
+          <div class="text-xs font-bold text-white">${title}</div>
+          <div class="text-[11px] text-slate-300 mt-0.5 leading-snug">${message}</div>
+        </div>
+      `;
+      container.appendChild(el);
+      lucide.createIcons();
+
+      requestAnimationFrame(() => {
+        el.classList.remove('translate-y-2', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        el.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => el.remove(), 300);
+      }, 3400);
+    }
+
+    function openModal(htmlContent) {
+      const modal = document.getElementById('global-modal');
+      document.getElementById('global-modal-card').innerHTML = htmlContent;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('global-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function copyTextFallback(text, label) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('Copied to Clipboard', `${label}: ${text}`, 'emerald');
+      } catch (e) {
+        showToast('Copy Ready', `${label}: ${text}`, 'amber');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    // =========================================================================
+    // WORKSPACE & NAVIGATION SWITCHERS
+    // =========================================================================
+    function switchWorkspace(ws) {
+      appState.workspace = ws;
+      ['customer', 'driver', 'admin'].forEach(key => {
+        const btn = document.getElementById(`ws-btn-${key}`);
+        const stage = document.getElementById(`stage-${key}`);
+        if (key === ws) {
+          btn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all bg-amber-500 text-slate-950 shadow';
+          stage.classList.remove('hidden');
+          if (key !== 'admin') stage.classList.add('flex');
+        } else {
+          btn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all text-slate-300 hover:text-white';
+          stage.classList.add('hidden');
+          stage.classList.remove('flex');
+        }
+      });
+      renderCurrentWorkspace();
+    }
+
+    function setCustomerScreen(screen) {
+      appState.customerScreen = screen;
+      renderCustomerApp();
+      renderCustomerQuickNav();
+    }
+
+    function setDriverScreen(screen) {
+      appState.driverScreen = screen;
+      renderDriverApp();
+    }
+
+    // =========================================================================
+    // CUSTOMER APP RENDERER (ALL 12+ SCREENS)
+    // =========================================================================
+    const customerNavItems = [
+      { id: 'splash', label: '1. Splash Screen' },
+      { id: 'onboarding', label: '2. Onboarding' },
+      { id: 'auth', label: '3. Login / Sign Up' },
+      { id: 'home', label: '4. Home Dashboard' },
+      { id: 'service_select', label: '5. Service Selection' },
+      { id: 'location', label: '6. Location Confirm' },
+      { id: 'price_summary', label: '7. Price Summary' },
+      { id: 'live_tracking', label: '8. Live Tracking' },
+      { id: 'tire_hire', label: '9. Tire Hire' },
+      { id: 'payment', label: '10. Payment' },
+      { id: 'bookings', label: '11. Booking History' },
+      { id: 'profile', label: '12. Profile & Wallet' }
+    ];
+
+    function renderCustomerQuickNav() {
+      const desktopNav = document.getElementById('customer-quick-nav');
+      const mobileStrip = document.getElementById('customer-mobile-strip');
+      if (desktopNav) {
+        desktopNav.innerHTML = customerNavItems.map(item => {
+          const active = appState.customerScreen === item.id;
+          return `
+            <button onclick="setCustomerScreen('${item.id}')" class="text-left px-3 py-1.5 rounded-lg text-xs font-medium transition-all flex items-center justify-between ${active ? 'bg-amber-500 text-slate-950 font-bold' : 'text-slate-300 hover:bg-slate-800'}">
+              <span>${item.label}</span>
+              ${active ? '<span class="w-1.5 h-1.5 rounded-full bg-slate-950"></span>' : ''}
+            </button>
+          `;
+        }).join('');
+      }
+      if (mobileStrip) {
+        mobileStrip.innerHTML = customerNavItems.map(item => {
+          const active = appState.customerScreen === item.id;
+          return `
+            <button onclick="setCustomerScreen('${item.id}')" class="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold border ${active ? 'bg-amber-500 text-slate-950 border-amber-400' : 'bg-slate-900 text-slate-300 border-slate-800'}">
+              ${item.label}
+            </button>
+          `;
+        }).join('');
+      }
+    }
+
+    function renderCustomerBottomNav(activeTab) {
+      const tabs = [
+        { id: 'home', label: 'Home', icon: 'home', target: 'home' },
+        { id: 'bookings', label: 'Bookings', icon: 'clipboard-list', target: 'bookings' },
+        { id: 'wallet', label: 'Wallet', icon: 'wallet', target: 'wallet' },
+        { id: 'profile', label: 'Profile', icon: 'user', target: 'profile' }
+      ];
+      return `
+        <div class="shrink-0 bg-slate-950/95 border-t border-slate-800/90 px-2 py-2 grid grid-cols-4 gap-1 z-20">
+          ${tabs.map(t => {
+            const isActive = activeTab === t.id;
+            return `
+              <button onclick="setCustomerScreen('${t.target}')" class="flex flex-col items-center justify-center py-1 rounded-xl transition-all ${isActive ? 'text-amber-400 bg-amber-500/10' : 'text-slate-400 hover:text-slate-200'}">
+                <i data-lucide="${t.icon}" class="w-4 h-4 mb-0.5 ${isActive ? 'stroke-[2.5]' : ''}"></i>
+                <span class="text-[10px] font-semibold">${t.label}</span>
+              </button>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function renderCustomerApp() {
+      const vp = document.getElementById('customer-viewport');
+      const scr = appState.customerScreen;
+
+      if (scr === 'splash') {
+        vp.innerHTML = `
+          <div class="flex-1 flex flex-col items-center justify-between p-8 bg-gradient-to-b from-slate-900 via-slate-950 to-slate-950 text-center relative overflow-hidden">
+            <div class="absolute -top-24 -right-24 w-64 h-64 rounded-full bg-amber-500/10 blur-3xl"></div>
+            <div class="absolute -bottom-24 -left-24 w-64 h-64 rounded-full bg-emerald-500/10 blur-3xl"></div>
+            
+            <div class="pt-6 text-[11px] font-semibold uppercase tracking-widest text-amber-400/80">
+              Nigeria's #1 Emergency Auto Rescue
+            </div>
+
+            <div class="flex flex-col items-center z-10">
+              <div class="relative mb-6">
+                <div class="absolute inset-0 rounded-3xl bg-amber-500/30 pulse-ring"></div>
+                <div class="w-24 h-24 rounded-3xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-slate-950 shadow-2xl shadow-amber-500/30 relative">
+                  <i data-lucide="shield-alert" class="w-12 h-12 stroke-[2.2]"></i>
+                </div>
+              </div>
+              <h1 class="font-display font-extrabold text-3xl tracking-tight text-white">
+                RoadRescue <span class="text-amber-400">NG</span>
+              </h1>
+              <p class="text-sm text-slate-300 mt-2 font-medium">
+                Fast Roadside Help, Anytime
+              </p>
+              <div class="mt-4 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-900 border border-slate-800 text-[11px] text-emerald-400">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
+                <span>Lagos • Abuja • Port Harcourt</span>
+              </div>
+            </div>
+
+            <div class="w-full space-y-3 z-10">
+              <button onclick="setCustomerScreen('onboarding')" class="w-full py-3.5 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm shadow-lg shadow-amber-500/25 transition-all flex items-center justify-center gap-2">
+                <span>Get Roadside Help</span>
+                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              </button>
+              <button onclick="setCustomerScreen('home')" class="w-full py-2 text-xs text-slate-400 hover:text-white font-medium">
+                Skip directly to Dashboard →
+              </button>
+            </div>
+          </div>
+        `;
+      }
+      else if (scr === 'onboarding') {
+        const slides = [
+          {
+            badge: 'INSTANT DISPATCH',
+            title: 'Book roadside help instantly',
+            sub: 'Request flatbed towing, jumpstarts, fuel delivery, or mechanics in under 30 seconds.',
+            icon: 'truck',
+            accent: 'from-amber-500/25 to-orange-500/10',
+            iconColor: 'text-amber-400'
+          },
+          {
+            badge: 'LIVE GPS TELEMETRY',
+            title: 'Track service vehicles live',
+            sub: 'Watch your verified rescue responder approach your exact pin in real time with live ETA.',
+            icon: 'navigation',
+            accent: 'from-emerald-500/25 to-teal-500/10',
+            iconColor: 'text-emerald-400'
+          },
+          {
+            badge: 'UPFRONT NAIRA BILLING',
+            title: 'Transparent Naira pricing',
+            sub: 'See exact call-out, service, and distance fees in ₦ before confirming your rescue.',
+            icon: 'banknote',
+            accent: 'from-sky-500/25 to-blue-500/10',
+            iconColor: 'text-sky-400'
+          },
+          {
+            badge: 'SPARE TIRE RENTAL',
+            title: 'On-Demand Tire Hire',
+            sub: 'No spare wheel? Rent a calibrated tire for 1–7 days with doorstep installation included.',
+            icon: 'disc',
+            accent: 'from-purple-500/25 to-indigo-500/10',
+            iconColor: 'text-purple-400'
+          }
+        ];
+        const s = slides[appState.onboardingIndex];
+        vp.innerHTML = `
+          <div class="flex-1 flex flex-col justify-between p-6 bg-slate-950">
+            <div class="flex justify-between items-center">
+              <span class="text-[11px] font-bold tracking-wider uppercase text-slate-400">${s.badge}</span>
+              <button onclick="setCustomerScreen('auth')" class="text-xs font-semibold text-slate-400 hover:text-white px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800">
+                Skip
+              </button>
+            </div>
+
+            <div class="my-4">
+              <div class="w-full h-56 rounded-3xl bg-gradient-to-br ${s.accent} border border-slate-800 flex flex-col items-center justify-center relative overflow-hidden p-6">
+                <div class="w-20 h-20 rounded-2xl bg-slate-900/90 border border-slate-700 flex items-center justify-center ${s.iconColor} shadow-xl mb-3">
+                  <i data-lucide="${s.icon}" class="w-10 h-10"></i>
+                </div>
+                <div class="flex items-center gap-2 bg-slate-950/80 px-3 py-1 rounded-full border border-slate-800 text-[11px] text-slate-300">
+                  <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                  <span>Avg Response: 14 mins in Lagos</span>
+                </div>
+              </div>
+
+              <div class="text-center mt-6 px-2">
+                <h2 class="font-display font-bold text-2xl text-white leading-tight">${s.title}</h2>
+                <p class="text-xs text-slate-400 mt-2.5 leading-relaxed">${s.sub}</p>
+              </div>
+            </div>
+
+            <div class="space-y-4">
+              <div class="flex items-center justify-center gap-2">
+                ${slides.map((_, i) => `
+                  <button onclick="appState.onboardingIndex=${i}; renderCustomerApp();" class="h-2 rounded-full transition-all ${appState.onboardingIndex === i ? 'w-7 bg-amber-500' : 'w-2 bg-slate-700 hover:bg-slate-600'}" aria-label="Slide ${i + 1}"></button>
+                `).join('')}
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                ${appState.onboardingIndex < 3 ? `
+                  <button onclick="appState.onboardingIndex++; renderCustomerApp();" class="py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-semibold text-xs">
+                    Next Slide →
+                  </button>
+                  <button onclick="setCustomerScreen('auth')" class="py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs shadow-lg shadow-amber-500/20">
+                    Get Started
+                  </button>
+                ` : `
+                  <button onclick="setCustomerScreen('auth')" class="col-span-2 py-3.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm shadow-lg shadow-amber-500/20">
+                    Get Started Now
+                  </button>
+                `}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+      else if (scr === 'auth') {
+        const isSignup = appState.authMode === 'signup';
+        vp.innerHTML = `
+          <div class="flex-1 flex flex-col justify-between p-6 bg-slate-950">
+            <div>
+              <div class="flex items-center gap-2 mb-5">
+                <div class="w-8 h-8 rounded-lg bg-amber-500 flex items-center justify-center text-slate-950">
+                  <i data-lucide="shield-alert" class="w-4 h-4 stroke-[2.5]"></i>
+                </div>
+                <span class="font-display font-bold text-lg text-white">RoadRescue NG</span>
+              </div>
+
+              <div class="grid grid-cols-2 bg-slate-900 p-1 rounded-xl border border-slate-800 mb-5">
+                <button onclick="appState.authMode='signup'; renderCustomerApp();" class="py-2 rounded-lg text-xs font-bold transition-all ${isSignup ? 'bg-amber-500 text-slate-950' : 'text-slate-400'}">
+                  Sign Up
+                </button>
+                <button onclick="appState.authMode='login'; renderCustomerApp();" class="py-2 rounded-lg text-xs font-bold transition-all ${!isSignup ? 'bg-amber-500 text-slate-950' : 'text-slate-400'}">
+                  Log In
+                </button>
+              </div>
+
+              <div class="space-y-3">
+                ${isSignup ? `
+                  <div>
+                    <label class="block text-[11px] font-semibold text-slate-400 mb-1">Full Name</label>
+                    <input type="text" value="Mohammed Jamal" class="w-full bg-slate-900 border border-slate-700 focus:border-amber-500 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-semibold text-slate-400 mb-1">Phone Number (+234)</label>
+                    <input type="tel" value="0803 555 0194" class="w-full bg-slate-900 border border-slate-700 focus:border-amber-500 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none" />
+                  </div>
+                ` : ''}
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-400 mb-1">Email Address</label>
+                  <input type="email" value="mohammed.jamal@lagosmail.ng" class="w-full bg-slate-900 border border-slate-700 focus:border-amber-500 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-400 mb-1">Password</label>
+                  <input type="password" value="••••••••••••" class="w-full bg-slate-900 border border-slate-700 focus:border-amber-500 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none" />
+                </div>
+              </div>
+
+              <button onclick="showToast('Welcome Back, Mohammed!', 'Signed in to RoadRescue NG Lagos.', 'emerald'); setCustomerScreen('home');" class="w-full mt-5 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs shadow-lg shadow-amber-500/20 transition-all">
+                ${isSignup ? 'Create Account' : 'Log In to Account'}
+              </button>
+
+              <div class="relative my-4 flex items-center justify-center">
+                <div class="border-t border-slate-800 w-full"></div>
+                <span class="bg-slate-950 px-3 text-[10px] font-bold uppercase text-slate-500">OR</span>
+                <div class="border-t border-slate-800 w-full"></div>
+              </div>
+
+              <button onclick="showToast('Google SSO Verified', 'Authenticated as Mohammed Jamal', 'emerald'); setCustomerScreen('home');" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-white font-semibold text-xs flex items-center justify-center gap-2 transition-all">
+                <span class="w-4 h-4 rounded-full bg-white text-slate-950 font-extrabold text-[10px] flex items-center justify-center">G</span>
+                <span>Continue with Google</span>
+              </button>
+            </div>
+
+            <button onclick="setCustomerScreen('home')" class="w-full py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-[11px] font-semibold hover:bg-emerald-500/20">
+              ⚡ Quick Demo Login (Mohammed Jamal)
+            </button>
+          </div>
+        `;
+      }
+      else if (scr === 'home') {
+        vp.innerHTML = `
+          <div class="px-4 py-3 bg-slate-950/90 border-b border-slate-800/80 flex items-center justify-between shrink-0 z-10">
+            <button onclick="setCustomerScreen('profile')" class="flex items-center gap-2 group">
+              <div class="w-8 h-8 rounded-full bg-gradient-to-br from-amber-400 to-amber-600 text-slate-950 font-bold text-xs flex items-center justify-center shadow">
+                MJ
+              </div>
+              <div class="text-left">
+                <div class="text-[11px] font-bold text-white group-hover:text-amber-400 transition-colors">Mohammed</div>
+                <div class="text-[10px] text-slate-400 flex items-center gap-0.5">
+                  <i data-lucide="map-pin" class="w-2.5 h-2.5 text-amber-400"></i> Lekki Phase 1
+                </div>
+              </div>
+            </button>
+
+            <div class="flex items-center gap-2">
+              <button onclick="openNotificationsModal()" class="relative w-8 h-8 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center text-slate-300 hover:text-white">
+                <i data-lucide="bell" class="w-4 h-4"></i>
+                ${appState.unreadNotifications > 0 ? `<span class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-amber-500 text-slate-950 font-extrabold text-[9px] flex items-center justify-center">${appState.unreadNotifications}</span>` : ''}
+              </button>
+
+              <button onclick="setCustomerScreen('wallet')" class="px-2.5 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-bold text-xs flex items-center gap-1 hover:bg-emerald-500/25 transition-all">
+                <i data-lucide="wallet" class="w-3.5 h-3.5"></i>
+                <span>${formatNaira(appState.walletBalance)}</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="relative h-48 lagos-map-bg border-b border-slate-800 overflow-hidden shrink-0">
+            <svg class="absolute inset-0 w-full h-full" viewBox="0 0 360 190" preserveAspectRatio="none">
+              <path d="M 0 25 Q 140 45 360 15 L 360 0 L 0 0 Z" fill="rgba(14, 165, 233, 0.14)" />
+              <path d="M -10 135 Q 150 115 370 130" stroke="#334155" stroke-width="7" fill="none" />
+              <path d="M -10 135 Q 150 115 370 130" stroke="#F59E0B" stroke-opacity="0.35" stroke-width="1.5" stroke-dasharray="6 6" fill="none" />
+              <path d="M 165 30 L 185 190" stroke="#1E293B" stroke-width="6" fill="none" />
+              <path d="M 75 55 Q 200 75 310 50" stroke="#1E293B" stroke-width="4" fill="none" />
+            </svg>
+
+            <span class="absolute top-2 left-3 text-[9px] font-bold uppercase tracking-wider text-sky-400/70">Lagos Lagoon</span>
+            <span class="absolute bottom-2 left-3 text-[9px] font-semibold text-slate-400 bg-slate-950/80 px-2 py-0.5 rounded border border-slate-800">Lekki-Epe Exp.</span>
+
+            <div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center">
+              <div class="relative flex items-center justify-center">
+                <span class="absolute w-9 h-9 rounded-full bg-amber-500/30 pulse-ring"></span>
+                <div class="w-7 h-7 rounded-full bg-amber-500 border-2 border-slate-950 text-slate-950 flex items-center justify-center shadow-lg">
+                  <i data-lucide="navigation" class="w-3.5 h-3.5 fill-current"></i>
+                </div>
+              </div>
+              <span class="mt-1 px-2 py-0.5 rounded bg-slate-950/90 border border-slate-700 text-[9px] font-bold text-white shadow">Your Car</span>
+            </div>
+
+            <div class="absolute top-11 left-12 bg-slate-900/95 border border-emerald-500/40 px-2 py-1 rounded-lg flex items-center gap-1 shadow-lg">
+              <i data-lucide="truck" class="w-3 h-3 text-emerald-400"></i>
+              <span class="text-[9px] font-bold text-emerald-300">Tow • 4m</span>
+            </div>
+            <div class="absolute bottom-7 right-8 bg-slate-900/95 border border-slate-700 px-2 py-1 rounded-lg flex items-center gap-1 shadow-lg">
+              <i data-lucide="zap" class="w-3 h-3 text-amber-400"></i>
+              <span class="text-[9px] font-bold text-slate-200">Jump • 6m</span>
+            </div>
+          </div>
+
+          <div class="flex-1 p-4 flex flex-col justify-between bg-slate-950">
+            <div>
+              <div class="flex items-center justify-between mb-2.5">
+                <h2 class="font-display font-bold text-xs uppercase tracking-wider text-slate-300">Select Roadside Service</h2>
+                <span class="text-[10px] text-emerald-400 font-semibold">8 Units Nearby</span>
+              </div>
+
+              <div class="grid grid-cols-4 gap-2">
+                ${appState.services.map(srv => {
+                  const displayPrice = srv.isHire
+                    ? formatShortK(appState.tireHire.dailyRate) + '/d'
+                    : formatShortK(srv.price);
+                  return `
+                    <button onclick="handleCustomerServiceSelect('${srv.id}')" class="group bg-slate-900/90 hover:bg-slate-800 border border-slate-800 hover:border-amber-500/50 rounded-2xl p-2.5 flex flex-col items-center justify-center text-center transition-all">
+                      <div class="w-9 h-9 rounded-xl bg-slate-800 group-hover:bg-amber-500/15 text-amber-400 flex items-center justify-center mb-1.5 transition-colors">
+                        <i data-lucide="${srv.icon}" class="w-4 h-4"></i>
+                      </div>
+                      <span class="text-[11px] font-bold text-white leading-tight">${srv.short}</span>
+                      <span class="text-[9px] text-slate-400 mt-0.5">${displayPrice}</span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <button onclick="handleCustomerServiceSelect('tow')" class="w-full mt-4 py-3.5 rounded-2xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-display font-extrabold text-xs tracking-wide shadow-lg shadow-amber-500/25 flex items-center justify-center gap-2 transition-all">
+              <i data-lucide="alert-triangle" class="w-4 h-4 stroke-[2.5]"></i>
+              <span>REQUEST HELP NOW</span>
+            </button>
+          </div>
+
+          ${renderCustomerBottomNav('home')}
+        `;
+      }
+      else if (scr === 'service_select') {
+        const s = appState.selectedService || appState.services[0];
+        vp.innerHTML = `
+          <div class="flex-1 flex flex-col justify-between p-5 bg-slate-950">
+            <div>
+              <div class="flex items-center gap-3 mb-5">
+                <button onclick="setCustomerScreen('home')" class="w-9 h-9 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center text-slate-300 hover:text-white">
+                  <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                </button>
+                <div>
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-amber-400">Service Details</span>
+                  <h2 class="font-display font-bold text-lg text-white leading-tight">${s.name}</h2>
+                </div>
+              </div>
+
+              <div class="bg-gradient-to-br from-slate-900 to-slate-900/60 border border-slate-800 rounded-2xl p-4 mb-4">
+                <div class="flex items-center justify-between mb-3">
+                  <div class="w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-500/30 text-amber-400 flex items-center justify-center">
+                    <i data-lucide="${s.icon}" class="w-6 h-6"></i>
+                  </div>
+                  <div class="text-right">
+                    <div class="text-[10px] text-slate-400 uppercase font-semibold">Base Price</div>
+                    <div class="font-display font-extrabold text-xl text-white">${formatNaira(s.price)}</div>
+                  </div>
+                </div>
+                <p class="text-xs text-slate-300 leading-relaxed">${s.desc}</p>
+                <div class="mt-3 pt-3 border-t border-slate-800 flex items-center justify-between text-xs">
+                  <span class="text-slate-400 flex items-center gap-1.5">
+                    <i data-lucide="clock" class="w-3.5 h-3.5 text-emerald-400"></i> Estimated Arrival
+                  </span>
+                  <span class="font-bold text-emerald-400">${s.eta}</span>
+                </div>
+              </div>
+
+              <div class="bg-slate-900/50 border border-slate-800/80 rounded-2xl p-4">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2.5">What's Included</div>
+                <ul class="space-y-2">
+                  ${(s.includes || ['Certified roadside technician', '24/7 dispatch insurance', 'Live GPS tracking']).map(inc => `
+                    <li class="flex items-center gap-2 text-xs text-slate-200">
+                      <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+                      <span>${inc}</span>
+                    </li>
+                  `).join('')}
+                </ul>
+              </div>
+            </div>
+
+            <button onclick="appState.checkoutMode='service'; setCustomerScreen('location');" class="w-full py-3.5 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-display font-extrabold text-xs tracking-wide shadow-lg shadow-amber-500/25 transition-all">
+              BOOK NOW • ${formatNaira(s.price)}
+            </button>
+          </div>
+        `;
+      }
+      else if (scr === 'location') {
+        const loc = appState.locationData;
+        vp.innerHTML = `
+          <div class="flex-1 flex flex-col justify-between bg-slate-950">
+            <div onclick="repositionCustomerPin(event)" class="relative h-48 lagos-map-bg border-b border-slate-800 cursor-crosshair shrink-0 overflow-hidden select-none">
+              <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 360 190" preserveAspectRatio="none">
+                <path d="M 0 110 Q 180 95 360 120" stroke="#334155" stroke-width="8" fill="none" />
+                <path d="M 120 0 L 145 190" stroke="#1E293B" stroke-width="6" fill="none" />
+                <path d="M 240 0 L 220 190" stroke="#1E293B" stroke-width="5" fill="none" />
+              </svg>
+
+              <button onclick="event.stopPropagation(); setCustomerScreen('service_select');" class="absolute top-3 left-3 w-8 h-8 rounded-xl bg-slate-950/90 border border-slate-700 text-white flex items-center justify-center shadow">
+                <i data-lucide="arrow-left" class="w-4 h-4"></i>
+              </button>
+
+              <div class="absolute top-3 right-3 px-2.5 py-1 rounded-lg bg-slate-950/90 border border-slate-700 text-[10px] font-semibold text-amber-400">
+                Tap map to adjust pin
+              </div>
+
+              <div style="left: ${loc.pinX}%; top: ${loc.pinY}%;" class="absolute -translate-x-1/2 -translate-y-full flex flex-col items-center transition-all duration-150 pointer-events-none">
+                <div class="px-2 py-0.5 rounded bg-amber-500 text-slate-950 font-extrabold text-[9px] shadow-md whitespace-nowrap mb-0.5">
+                  Pickup Pin
+                </div>
+                <i data-lucide="map-pin" class="w-7 h-7 text-amber-500 fill-amber-500/30 drop-shadow"></i>
+              </div>
+            </div>
+
+            <div class="flex-1 p-4 space-y-2.5 overflow-y-auto">
+              <div>
+                <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Pickup Location</label>
+                <div class="relative">
+                  <input type="text" value="${loc.pickup}" onchange="appState.locationData.pickup=this.value" class="w-full bg-slate-900 border border-slate-700 focus:border-amber-500 rounded-xl pl-8 pr-3 py-2 text-xs text-white outline-none" />
+                  <i data-lucide="crosshair" class="w-3.5 h-3.5 text-emerald-400 absolute left-2.5 top-2.5"></i>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Drop-off / Workshop Destination</label>
+                <div class="relative">
+                  <input type="text" value="${loc.dropoff}" onchange="appState.locationData.dropoff=this.value" placeholder="Enter destination address" class="w-full bg-slate-900 border border-slate-700 focus:border-amber-500 rounded-xl pl-8 pr-3 py-2 text-xs text-white outline-none" />
+                  <i data-lucide="flag" class="w-3.5 h-3.5 text-amber-400 absolute left-2.5 top-2.5"></i>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Vehicle Type</label>
+                  <select onchange="appState.locationData.vehicle=this.value" class="w-full bg-slate-900 border border-slate-700 focus:border-amber-500 rounded-xl px-2.5 py-2 text-xs text-white outline-none">
+                    <option ${loc.vehicle.includes('Sedan') ? 'selected' : ''}>Sedan (Toyota Camry)</option>
+                    <option ${loc.vehicle.includes('SUV') ? 'selected' : ''}>SUV (Lexus RX 350)</option>
+                    <option ${loc.vehicle.includes('Truck') ? 'selected' : ''}>Pickup / Hilux</option>
+                    <option ${loc.vehicle.includes('Minibus') ? 'selected' : ''}>Minibus / Van</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Issue Notes</label>
+                  <input type="text" value="${loc.notes}" onchange="appState.locationData.notes=this.value" class="w-full bg-slate-900 border border-slate-700 focus:border-amber-500 rounded-xl px-2.5 py-2 text-xs text-white outline-none" />
+                </div>
+              </div>
+            </div>
+
+            <div class="p-4 pt-2">
+              <button onclick="setCustomerScreen('price_summary')" class="w-full py-3 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-display font-extrabold text-xs shadow-lg shadow-amber-500/20">
+                Continue to Price Summary →
+              </button>
+            </div>
+          </div>
+        `;
+      }
+      else if (scr === 'price_summary') {
+        const s = appState.selectedService || appState.services[0];
+        const callout = appState.locationData.calloutFee;
+        const dist = appState.locationData.distanceCost;
+        const total = callout + s.price + dist;
+
+        vp.innerHTML = `
+          <div class="flex-1 flex flex-col justify-between p-5 bg-slate-950">
+            <div>
+              <div class="flex items-center gap-3 mb-5">
+                <button onclick="setCustomerScreen('location')" class="w-9 h-9 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center text-slate-300">
+                  <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                </button>
+                <div>
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-amber-400">Step 3 of 4</span>
+                  <h2 class="font-display font-bold text-lg text-white">Price Breakdown</h2>
+                </div>
+              </div>
+
+              <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+                <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+                  <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center">
+                      <i data-lucide="${s.icon}" class="w-4 h-4"></i>
+                    </div>
+                    <div>
+                      <div class="text-xs font-bold text-white">${s.name}</div>
+                      <div class="text-[10px] text-slate-400">${appState.locationData.vehicle}</div>
+                    </div>
+                  </div>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400">ETA ${s.eta}</span>
+                </div>
+
+                <div class="space-y-2.5 text-xs">
+                  <div class="flex justify-between text-slate-300">
+                    <span>Call-out dispatch fee</span>
+                    <span class="font-semibold">${formatNaira(callout)}</span>
+                  </div>
+                  <div class="flex justify-between text-slate-300">
+                    <span>Service fee (${s.name})</span>
+                    <span class="font-semibold">${formatNaira(s.price)}</span>
+                  </div>
+                  <div class="flex justify-between text-slate-300">
+                    <span>Distance cost (4.2 km)</span>
+                    <span class="font-semibold">${formatNaira(dist)}</span>
+                  </div>
+                </div>
+
+                <div class="pt-3 border-t border-dashed border-slate-700 flex items-center justify-between">
+                  <span class="font-bold text-sm text-white">Total Payable</span>
+                  <span class="font-display font-extrabold text-xl text-amber-400">${formatNaira(total)}</span>
+                </div>
+              </div>
+
+              <div class="mt-3 p-3 rounded-xl bg-slate-900/50 border border-slate-800/80 text-[11px] text-slate-400 flex items-start gap-2">
+                <i data-lucide="shield-check" class="w-4 h-4 text-emerald-400 shrink-0 mt-0.5"></i>
+                <span>Fixed upfront price. No hidden roadside surcharges.</span>
+              </div>
+            </div>
+
+            <div class="space-y-2.5">
+              <button onclick="appState.checkoutMode='service'; setCustomerScreen('payment');" class="w-full py-3.5 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-display font-extrabold text-xs shadow-lg shadow-amber-500/20">
+                Confirm Booking • ${formatNaira(total)}
+              </button>
+              <button onclick="setCustomerScreen('home')" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 font-semibold text-xs">
+                Cancel
+              </button>
+            </div>
+          </div>
+        `;
+      }
+      else if (scr === 'live_tracking') {
+        const tr = appState.tracking;
+        const truckLeft = Math.round(22 + tr.progress * 48);
+        const truckTop = Math.round(68 - tr.progress * 32);
+
+        vp.innerHTML = `
+          <div class="flex-1 flex flex-col justify-between bg-slate-950">
+            <div class="relative flex-1 min-h-[280px] lagos-map-bg overflow-hidden">
+              <svg class="absolute inset-0 w-full h-full" viewBox="0 0 360 300" preserveAspectRatio="none">
+                <path d="M 35 235 Q 150 185 265 95" stroke="#1E293B" stroke-width="10" stroke-linecap="round" fill="none" />
+                <path d="M 35 235 Q 150 185 265 95" stroke="#F59E0B" stroke-width="3.5" stroke-dasharray="8 6" stroke-linecap="round" fill="none" class="route-dash" />
+              </svg>
+
+              <div class="absolute top-3 left-3 right-3 flex items-center justify-between">
+                <button onclick="setCustomerScreen('home')" class="w-8 h-8 rounded-xl bg-slate-950/90 border border-slate-700 text-white flex items-center justify-center">
+                  <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                </button>
+                <div class="px-3 py-1.5 rounded-full bg-slate-950/95 border border-emerald-500/40 flex items-center gap-2 shadow-lg">
+                  <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                  <span class="text-[11px] font-bold text-white">Responder En Route</span>
+                </div>
+                <button onclick="advanceTrackingDemo()" title="Simulate truck closer" class="px-2.5 py-1 rounded-lg bg-slate-900/90 border border-slate-700 text-[10px] font-bold text-amber-400">
+                  +Fast-Fwd
+                </button>
+              </div>
+
+              <div class="absolute right-[22%] top-[26%] flex flex-col items-center">
+                <div class="px-2 py-0.5 rounded bg-emerald-500 text-slate-950 font-extrabold text-[9px] shadow">You</div>
+                <i data-lucide="map-pin" class="w-6 h-6 text-emerald-400 fill-emerald-500/30"></i>
+              </div>
+
+              <div style="left: ${truckLeft}%; top: ${truckTop}%;" class="absolute -translate-x-1/2 -translate-y-1/2 transition-all duration-700 flex flex-col items-center">
+                <div class="px-2 py-0.5 rounded bg-amber-500 text-slate-950 font-extrabold text-[9px] shadow-md mb-1 whitespace-nowrap">
+                  ${tr.etaMinutes <= 1 ? 'Arriving Now!' : tr.etaMinutes + ' mins away'}
+                </div>
+                <div class="w-10 h-10 rounded-2xl bg-slate-950 border-2 border-amber-500 text-amber-400 flex items-center justify-center shadow-xl">
+                  <i data-lucide="truck" class="w-5 h-5"></i>
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-slate-900 border-t border-slate-800 rounded-t-3xl p-5 -mt-4 z-10 space-y-4 shadow-2xl">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                  <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-slate-700 to-slate-800 border border-slate-600 flex items-center justify-center font-display font-bold text-base text-amber-400 relative">
+                    JD
+                    <span class="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-emerald-500 border-2 border-slate-900 flex items-center justify-center">
+                      <i data-lucide="check" class="w-2.5 h-2.5 text-slate-950 stroke-[3]"></i>
+                    </span>
+                  </div>
+                  <div>
+                    <div class="flex items-center gap-1.5">
+                      <h3 class="font-display font-bold text-sm text-white">${tr.driverName}</h3>
+                      <span class="text-[10px] font-bold text-amber-400 bg-amber-500/10 px-1.5 py-0.5 rounded">★ ${tr.rating}</span>
+                    </div>
+                    <div class="text-[11px] text-slate-400 mt-0.5">${tr.truckModel}</div>
+                    <div class="inline-block mt-1 px-2 py-0.5 rounded bg-slate-950 border border-slate-700 font-mono text-[10px] font-bold text-slate-200">
+                      Plate: ${tr.plate}
+                    </div>
+                  </div>
+                </div>
+
+                <div class="text-right">
+                  <div class="text-[10px] uppercase font-bold text-slate-400">ETA</div>
+                  <div class="font-display font-extrabold text-lg text-emerald-400">${tr.etaMinutes} mins</div>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-3 gap-2.5">
+                <button onclick="openCallDriverModal()" class="py-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-400 font-bold text-xs flex items-center justify-center gap-1.5">
+                  <i data-lucide="phone" class="w-3.5 h-3.5"></i>
+                  <span>Call</span>
+                </button>
+                <button onclick="openDriverChatModal()" class="py-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-400 font-bold text-xs flex items-center justify-center gap-1.5">
+                  <i data-lucide="message-square" class="w-3.5 h-3.5"></i>
+                  <span>Chat</span>
+                </button>
+                <button onclick="showToast('Rescue Cancelled', 'Dispatch cancelled without penalty.', 'amber'); setCustomerScreen('home');" class="py-2.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-400 font-bold text-xs flex items-center justify-center gap-1.5">
+                  <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                  <span>Cancel</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+      else if (scr === 'tire_hire') {
+        const th = appState.tireHire;
+        const totalHire = th.dailyRate * th.days;
+        vp.innerHTML = `
+          <div class="flex-1 flex flex-col justify-between p-5 bg-slate-950">
+            <div class="space-y-4">
+              <div class="flex items-center gap-3">
+                <button onclick="setCustomerScreen('home')" class="w-9 h-9 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center text-slate-300">
+                  <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                </button>
+                <div>
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-amber-400">Temporary Spare Rental</span>
+                  <h2 class="font-display font-bold text-lg text-white">Tire Hire</h2>
+                </div>
+              </div>
+
+              <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3.5">
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-400 uppercase mb-1">Tire Size Specification</label>
+                  <select onchange="appState.tireHire.size=this.value" class="w-full bg-slate-950 border border-slate-700 focus:border-amber-500 rounded-xl px-3 py-2.5 text-xs font-semibold text-white outline-none">
+                    <option ${th.size === '205/55R16' ? 'selected' : ''}>205/55R16 (Standard Sedan)</option>
+                    <option ${th.size === '225/45R17' ? 'selected' : ''}>225/45R17 (Sport Sedan)</option>
+                    <option ${th.size === '265/65R17' ? 'selected' : ''}>265/65R17 (SUV / Prado)</option>
+                    <option ${th.size === '195/65R15' ? 'selected' : ''}>195/65R15 (Compact)</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-400 uppercase mb-1">Rental Duration</label>
+                  <select onchange="appState.tireHire.days=parseInt(this.value); renderCustomerApp();" class="w-full bg-slate-950 border border-slate-700 focus:border-amber-500 rounded-xl px-3 py-2.5 text-xs font-semibold text-white outline-none">
+                    <option value="1" ${th.days === 1 ? 'selected' : ''}>1 Day</option>
+                    <option value="2" ${th.days === 2 ? 'selected' : ''}>2 Days</option>
+                    <option value="3" ${th.days === 3 ? 'selected' : ''}>3 Days</option>
+                    <option value="5" ${th.days === 5 ? 'selected' : ''}>5 Days</option>
+                    <option value="7" ${th.days === 7 ? 'selected' : ''}>7 Days</option>
+                  </select>
+                </div>
+
+                <div class="pt-2 border-t border-slate-800 space-y-1.5 text-xs">
+                  <div class="flex justify-between text-slate-400">
+                    <span>Daily Rate</span>
+                    <span class="font-semibold text-slate-200">${formatNaira(th.dailyRate)} / day</span>
+                  </div>
+                  <div class="flex justify-between items-center pt-1">
+                    <span class="font-bold text-white">Total Hire Cost</span>
+                    <span class="font-display font-extrabold text-xl text-amber-400">${formatNaira(totalHire)}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="space-y-2.5 px-1">
+                <label class="flex items-center gap-2.5 cursor-pointer text-xs text-slate-200">
+                  <input type="checkbox" ${th.installation ? 'checked' : ''} onchange="appState.tireHire.installation=this.checked" class="w-4 h-4 rounded accent-amber-500" />
+                  <span>Doorstep installation &amp; wheel balancing included</span>
+                </label>
+                <label class="flex items-center gap-2.5 cursor-pointer text-xs text-slate-200">
+                  <input type="checkbox" ${th.terms ? 'checked' : ''} onchange="appState.tireHire.terms=this.checked" class="w-4 h-4 rounded accent-amber-500" />
+                  <span>Accept Tire Hire deposit &amp; return terms</span>
+                </label>
+              </div>
+            </div>
+
+            <button onclick="appState.checkoutMode='tire'; setCustomerScreen('payment');" class="w-full py-3.5 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-display font-extrabold text-xs shadow-lg shadow-amber-500/20">
+              Confirm Hire • ${formatNaira(totalHire)}
+            </button>
+          </div>
+        `;
+      }
+      else if (scr === 'payment') {
+        const isTire = appState.checkoutMode === 'tire';
+        const s = appState.selectedService || appState.services[0];
+        const total = isTire
+          ? (appState.tireHire.dailyRate * appState.tireHire.days)
+          : (appState.locationData.calloutFee + s.price + appState.locationData.distanceCost);
+
+        const methods = [
+          { id: 'Card', label: 'Debit / Credit Card', sub: 'Visa, Mastercard, Verve (Paystack)', icon: 'credit-card' },
+          { id: 'Bank Transfer', label: 'Instant Bank Transfer', sub: 'GTBank / Access / Zenith Virtual Acct', icon: 'landmark' },
+          { id: 'Wallet', label: 'RoadRescue Wallet', sub: `Available: ${formatNaira(appState.walletBalance)}`, icon: 'wallet' },
+          { id: 'Cash', label: 'Pay Cash to Responder', sub: 'Pay upon arrival at pickup location', icon: 'banknote' }
+        ];
+
+        vp.innerHTML = `
+          <div class="flex-1 flex flex-col justify-between p-5 bg-slate-950">
+            <div class="space-y-4">
+              <div class="flex items-center gap-3">
+                <button onclick="setCustomerScreen('${isTire ? 'tire_hire' : 'price_summary'}')" class="w-9 h-9 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center text-slate-300">
+                  <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                </button>
+                <div>
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-amber-400">Secure Checkout</span>
+                  <h2 class="font-display font-bold text-lg text-white">Payment</h2>
+                </div>
+              </div>
+
+              <div class="space-y-2">
+                ${methods.map(m => {
+                  const selected = appState.paymentMethod === m.id;
+                  return `
+                    <button onclick="appState.paymentMethod='${m.id}'; renderCustomerApp();" class="w-full text-left p-3 rounded-2xl border transition-all flex items-center justify-between ${selected ? 'bg-amber-500/10 border-amber-500' : 'bg-slate-900 border-slate-800 hover:border-slate-700'}">
+                      <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-xl ${selected ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-slate-300'} flex items-center justify-center">
+                          <i data-lucide="${m.icon}" class="w-4 h-4"></i>
+                        </div>
+                        <div>
+                          <div class="text-xs font-bold text-white">${m.label}</div>
+                          <div class="text-[10px] text-slate-400">${m.sub}</div>
+                        </div>
+                      </div>
+                      <div class="w-4 h-4 rounded-full border-2 flex items-center justify-center ${selected ? 'border-amber-500' : 'border-slate-600'}">
+                        ${selected ? '<div class="w-2 h-2 rounded-full bg-amber-500"></div>' : ''}
+                      </div>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+
+              ${appState.paymentMethod === 'Bank Transfer' ? `
+                <div class="p-3 rounded-xl bg-slate-900 border border-slate-700 flex items-center justify-between text-xs">
+                  <div>
+                    <div class="text-[10px] text-slate-400">Paystack-Titan Virtual Account</div>
+                    <div class="font-mono font-bold text-white">9840129481 • RoadRescue NG</div>
+                  </div>
+                  <button onclick="copyTextFallback('9840129481', 'Account Number')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-amber-400 font-bold text-[10px]">
+                    Copy
+                  </button>
+                </div>
+              ` : ''}
+
+              <div class="p-3.5 rounded-2xl bg-slate-900 border border-slate-800 flex items-center justify-between">
+                <span class="text-xs font-semibold text-slate-300">Total Amount</span>
+                <span class="font-display font-extrabold text-xl text-white">${formatNaira(total)}</span>
+              </div>
+            </div>
+
+            <button onclick="processCustomerCheckout(${total})" class="w-full py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-display font-extrabold text-xs shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2">
+              <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+              <span>${appState.isProcessingPayment ? 'Authorizing Payment...' : 'Pay Now • ' + formatNaira(total)}</span>
+            </button>
+          </div>
+        `;
+      }
+      else if (scr === 'bookings') {
+        vp.innerHTML = `
+          <div class="px-4 py-3.5 bg-slate-950 border-b border-slate-800 flex items-center justify-between shrink-0">
+            <h2 class="font-display font-bold text-base text-white">My Bookings</h2>
+            <span class="text-[11px] font-semibold text-slate-400">${appState.bookings.length} Total</span>
+          </div>
+
+          <div class="flex-1 p-4 space-y-3 overflow-y-auto bg-slate-950">
+            ${appState.bookings.map((b, idx) => `
+              <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 space-y-3">
+                <div class="flex items-start justify-between">
+                  <div>
+                    <div class="flex items-center gap-2">
+                      <span class="font-display font-bold text-sm text-white">${b.service}</span>
+                      <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${b.status === 'Active' ? 'bg-amber-500/15 text-amber-400 border border-amber-500/30' : 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'}">
+                        ${b.status}
+                      </span>
+                    </div>
+                    <div class="text-[11px] text-slate-400 mt-0.5">${b.date} • ${b.pickup}</div>
+                  </div>
+                  <div class="font-display font-extrabold text-sm text-white">${formatNaira(b.amount)}</div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-800/80">
+                  <button onclick="setCustomerScreen('home')" class="py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-semibold text-[11px]">
+                    Rebook
+                  </button>
+                  <button onclick="openReceiptModal(${idx})" class="py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-400 font-semibold text-[11px]">
+                    Receipt
+                  </button>
+                  <button onclick="openRatingModal(${idx})" class="py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-400 font-semibold text-[11px]">
+                    ${b.rated ? '★ ' + b.rated + '.0' : 'Rate'}
+                  </button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+
+          ${renderCustomerBottomNav('bookings')}
+        `;
+      }
+      else if (scr === 'wallet') {
+        vp.innerHTML = `
+          <div class="px-4 py-3.5 bg-slate-950 border-b border-slate-800 flex items-center justify-between shrink-0">
+            <h2 class="font-display font-bold text-base text-white">Rescue Wallet</h2>
+            <span class="text-[11px] text-emerald-400 font-semibold">Instant Pay</span>
+          </div>
+
+          <div class="flex-1 p-5 space-y-5 bg-slate-950">
+            <div class="rounded-3xl bg-gradient-to-br from-amber-500 to-amber-600 p-5 text-slate-950 shadow-xl shadow-amber-500/15">
+              <div class="text-xs font-bold uppercase opacity-80">Available Balance</div>
+              <div class="font-display font-extrabold text-3xl mt-1">${formatNaira(appState.walletBalance)}</div>
+              <div class="mt-4 flex items-center justify-between text-[11px] font-bold">
+                <span>Mohammed Jamal</span>
+                <span>NGN •••• 0194</span>
+              </div>
+            </div>
+
+            <div>
+              <div class="text-xs font-bold text-slate-300 mb-2.5">Quick Top-Up (Naira)</div>
+              <div class="grid grid-cols-3 gap-2">
+                ${[10000, 25000, 50000].map(amt => `
+                  <button onclick="topUpWallet(${amt})" class="py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-white">
+                    +${formatNaira(amt)}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800 text-xs text-slate-400 space-y-1">
+              <div class="font-bold text-white">Zero-Fee Emergency Reserve</div>
+              <p class="text-[11px] leading-relaxed">Pre-fund your wallet so family members or drivers can trigger instant towing without card delays.</p>
+            </div>
+          </div>
+
+          ${renderCustomerBottomNav('wallet')}
+        `;
+      }
+      else if (scr === 'profile') {
+        const u = appState.user;
+        vp.innerHTML = `
+          <div class="px-4 py-3.5 bg-slate-950 border-b border-slate-800 flex items-center justify-between shrink-0">
+            <h2 class="font-display font-bold text-base text-white">Account Profile</h2>
+            <span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 text-[10px] font-bold">Verified</span>
+          </div>
+
+          <div class="flex-1 p-4 space-y-4 overflow-y-auto bg-slate-950">
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex items-center gap-3.5">
+              <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 text-slate-950 font-display font-extrabold text-lg flex items-center justify-center">
+                MJ
+              </div>
+              <div>
+                <h3 class="font-display font-bold text-base text-white">${u.name}</h3>
+                <div class="text-xs text-slate-400">${u.phone}</div>
+                <div class="text-[11px] text-slate-500">${u.email}</div>
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              <button onclick="openSavedVehiclesModal()" class="w-full p-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-slate-800 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                  <div class="w-9 h-9 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center">
+                    <i data-lucide="car" class="w-4 h-4"></i>
+                  </div>
+                  <div class="text-left">
+                    <div class="text-xs font-bold text-white">Saved Vehicles</div>
+                    <div class="text-[10px] text-slate-400">${u.vehicles.length} registered cars</div>
+                  </div>
+                </div>
+                <i data-lucide="chevron-right" class="w-4 h-4 text-slate-500"></i>
+              </button>
+
+              <button onclick="openSavedAddressesModal()" class="w-full p-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-slate-800 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                  <div class="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center">
+                    <i data-lucide="map-pin" class="w-4 h-4"></i>
+                  </div>
+                  <div class="text-left">
+                    <div class="text-xs font-bold text-white">Saved Addresses</div>
+                    <div class="text-[10px] text-slate-400">Lekki Phase 1, Victoria Island</div>
+                  </div>
+                </div>
+                <i data-lucide="chevron-right" class="w-4 h-4 text-slate-500"></i>
+              </button>
+
+              <button onclick="setCustomerScreen('wallet')" class="w-full p-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-slate-800 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                  <div class="w-9 h-9 rounded-xl bg-sky-500/15 text-sky-400 flex items-center justify-center">
+                    <i data-lucide="credit-card" class="w-4 h-4"></i>
+                  </div>
+                  <div class="text-left">
+                    <div class="text-xs font-bold text-white">Payment Methods</div>
+                    <div class="text-[10px] text-slate-400">Paystack Card •••• 4821 &amp; Wallet</div>
+                  </div>
+                </div>
+                <i data-lucide="chevron-right" class="w-4 h-4 text-slate-500"></i>
+              </button>
+            </div>
+
+            <button onclick="showToast('Logged Out', 'Session ended safely.', 'amber'); setCustomerScreen('auth');" class="w-full py-3 rounded-2xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-400 font-bold text-xs flex items-center justify-center gap-2">
+              <i data-lucide="log-out" class="w-4 h-4"></i>
+              <span>Logout</span>
+            </button>
+          </div>
+
+          ${renderCustomerBottomNav('profile')}
+        `;
+      }
+
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // SERVICE TEAM (DRIVER) APP RENDERER
+    // =========================================================================
+    function renderDriverBottomNav(active) {
+      const tabs = [
+        { id: 'jobs', label: 'Jobs', icon: 'radio' },
+        { id: 'active', label: 'Active Job', icon: 'navigation' },
+        { id: 'earnings', label: 'Earnings', icon: 'banknote' }
+      ];
+      return `
+        <div class="shrink-0 bg-slate-950 border-t border-slate-800 px-3 py-2 grid grid-cols-3 gap-1.5 z-20">
+          ${tabs.map(t => {
+            const on = active === t.id;
+            return `
+              <button onclick="setDriverScreen('${t.id}')" class="flex flex-col items-center py-1.5 rounded-xl transition-all ${on ? 'bg-amber-500 text-slate-950 font-bold' : 'text-slate-400 hover:text-white'}">
+                <i data-lucide="${t.icon}" class="w-4 h-4 mb-0.5"></i>
+                <span class="text-[10px]">${t.label}</span>
+              </button>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function renderDriverApp() {
+      const vp = document.getElementById('driver-viewport');
+      const scr = appState.driverScreen;
+
+      const headerBar = `
+        <div class="px-4 py-3 bg-slate-950 border-b border-slate-800 flex items-center justify-between shrink-0">
+          <div class="flex items-center gap-2">
+            <div class="w-8 h-8 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-400 font-bold text-xs flex items-center justify-center">
+              JD
+            </div>
+            <div>
+              <div class="text-xs font-bold text-white">John Driver</div>
+              <div class="text-[10px] text-slate-400">ABC-123XY</div>
+            </div>
+          </div>
+
+          <button onclick="appState.driverOnline=!appState.driverOnline; renderDriverApp();" class="px-3 py-1 rounded-full text-[11px] font-bold flex items-center gap-1.5 border transition-all ${appState.driverOnline ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-400' : 'bg-slate-900 border-slate-700 text-slate-400'}">
+            <span class="w-2 h-2 rounded-full ${appState.driverOnline ? 'bg-emerald-400 animate-pulse' : 'bg-slate-500'}"></span>
+            <span>${appState.driverOnline ? 'Online' : 'Offline'}</span>
+          </button>
+        </div>
+      `;
+
+      if (scr === 'jobs') {
+        vp.innerHTML = `
+          ${headerBar}
+          <div class="flex-1 p-4 space-y-3 overflow-y-auto bg-slate-950">
+            <div class="flex items-center justify-between">
+              <h2 class="font-display font-bold text-base text-white">Available Jobs</h2>
+              <span class="text-[11px] font-bold text-amber-400">${appState.driverQueue.length} Nearby</span>
+            </div>
+
+            ${!appState.driverOnline ? `
+              <div class="p-6 rounded-2xl bg-slate-900 border border-slate-800 text-center space-y-2">
+                <i data-lucide="wifi-off" class="w-8 h-8 text-slate-500 mx-auto"></i>
+                <div class="text-xs font-bold text-white">You are Currently Offline</div>
+                <p class="text-[11px] text-slate-400">Toggle Online in the top right to receive Lagos rescue dispatches.</p>
+              </div>
+            ` : appState.driverQueue.length === 0 ? `
+              <div class="p-6 rounded-2xl bg-slate-900 border border-slate-800 text-center space-y-3">
+                <i data-lucide="radar" class="w-8 h-8 text-emerald-400 mx-auto animate-pulse"></i>
+                <div class="text-xs font-bold text-white">Scanning Lekki &amp; VI Zone...</div>
+                <button onclick="resetDriverQueue()" class="px-3 py-1.5 rounded-xl bg-slate-800 text-amber-400 text-xs font-bold">
+                  Simulate New Dispatch
+                </button>
+              </div>
+            ` : appState.driverQueue.map(job => `
+              <div class="bg-slate-900 border border-slate-800 hover:border-amber-500/40 rounded-2xl p-4 space-y-3 transition-all">
+                <div class="flex items-start justify-between">
+                  <div>
+                    <span class="inline-block px-2 py-0.5 rounded bg-amber-500/15 text-amber-400 font-bold text-[10px] uppercase mb-1">
+                      ${job.distance} away
+                    </span>
+                    <h3 class="font-display font-bold text-base text-white">${job.service}</h3>
+                    <p class="text-[11px] text-slate-400 mt-0.5">${job.pickup}</p>
+                  </div>
+                  <div class="text-right">
+                    <div class="font-display font-extrabold text-lg text-emerald-400">${formatNaira(job.payout)}</div>
+                    <div class="text-[10px] text-slate-400">Net Payout</div>
+                  </div>
+                </div>
+
+                <div class="p-2.5 rounded-xl bg-slate-950/80 border border-slate-800/80 text-[11px] text-slate-300 flex items-center justify-between">
+                  <span>Customer: <strong>${job.customer}</strong></span>
+                  <span class="text-slate-400">${job.vehicle}</span>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2.5">
+                  <button onclick="acceptJobFromQueue('${job.id}')" class="py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs shadow-lg shadow-emerald-500/15">
+                    Accept
+                  </button>
+                  <button onclick="rejectJobFromQueue('${job.id}')" class="py-2.5 rounded-xl bg-slate-800 hover:bg-rose-500/20 hover:text-rose-400 text-slate-300 font-bold text-xs">
+                    Reject
+                  </button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+          ${renderDriverBottomNav('jobs')}
+        `;
+      }
+      else if (scr === 'active') {
+        const aj = appState.driverActiveJob;
+        vp.innerHTML = `
+          ${headerBar}
+          <div class="flex-1 flex flex-col justify-between bg-slate-950">
+            <div class="relative h-48 lagos-map-bg border-b border-slate-800 overflow-hidden shrink-0">
+              <svg class="absolute inset-0 w-full h-full" viewBox="0 0 360 190" preserveAspectRatio="none">
+                <path d="M 55 155 Q 175 110 285 45" stroke="#10B981" stroke-width="4" stroke-dasharray="7 5" fill="none" class="route-dash" />
+              </svg>
+              <div class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-slate-950/90 border border-slate-700 text-[10px] font-bold text-emerald-400">
+                Turn-by-Turn GPS • 2.3 km
+              </div>
+              <div class="absolute left-[15%] bottom-[16%] w-8 h-8 rounded-xl bg-amber-500 text-slate-950 flex items-center justify-center shadow-lg">
+                <i data-lucide="truck" class="w-4 h-4"></i>
+              </div>
+              <div class="absolute right-[18%] top-[18%] flex flex-col items-center">
+                <span class="px-1.5 py-0.5 rounded bg-slate-950 text-white text-[9px] font-bold mb-0.5">${aj.customer}</span>
+                <i data-lucide="map-pin" class="w-6 h-6 text-emerald-400 fill-emerald-500/30"></i>
+              </div>
+            </div>
+
+            <div class="flex-1 p-4 flex flex-col justify-between">
+              <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2.5 text-xs">
+                <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                  <span class="text-slate-400">Customer</span>
+                  <span class="font-bold text-white">${aj.fullCustomer || aj.customer}</span>
+                </div>
+                <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                  <span class="text-slate-400">Phone</span>
+                  <button onclick="showToast('Calling Customer', 'Dialing ${aj.phone}...', 'emerald')" class="font-bold text-emerald-400 flex items-center gap-1">
+                    <i data-lucide="phone" class="w-3 h-3"></i> ${aj.phone}
+                  </button>
+                </div>
+                <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                  <span class="text-slate-400">Service</span>
+                  <span class="font-bold text-amber-400">${aj.service} • ${formatNaira(aj.payout)}</span>
+                </div>
+                <div class="flex items-center justify-between">
+                  <span class="text-slate-400">Status</span>
+                  <span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-400 font-bold text-[10px] uppercase">${aj.stage}</span>
+                </div>
+              </div>
+
+              <div class="space-y-2.5 pt-3">
+                <button onclick="driverStartJob()" class="w-full py-3 rounded-xl font-bold text-xs transition-all flex items-center justify-center gap-2 ${aj.stage === 'started' ? 'bg-emerald-500/20 border border-emerald-500/40 text-emerald-300' : 'bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-lg shadow-amber-500/20'}">
+                  <i data-lucide="play-circle" class="w-4 h-4"></i>
+                  <span>${aj.stage === 'started' ? 'Job In Progress ✓' : 'Start Job'}</span>
+                </button>
+                <button onclick="driverCompleteJob()" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2">
+                  <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                  <span>Complete Job</span>
+                </button>
+              </div>
+            </div>
+          </div>
+          ${renderDriverBottomNav('active')}
+        `;
+      }
+      else if (scr === 'earnings') {
+        const e = appState.driverEarnings;
+        const maxBar = Math.max(...e.dailyBars.map(b => b.val));
+        vp.innerHTML = `
+          ${headerBar}
+          <div class="flex-1 p-4 space-y-4 overflow-y-auto bg-slate-950">
+            <h2 class="font-display font-bold text-base text-white">Driver Earnings</h2>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5">
+                <div class="text-[11px] text-slate-400">Today</div>
+                <div class="font-display font-extrabold text-xl text-emerald-400 mt-1">${formatNaira(e.today)}</div>
+              </div>
+              <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5">
+                <div class="text-[11px] text-slate-400">This Week</div>
+                <div class="font-display font-extrabold text-xl text-white mt-1">${formatNaira(e.week)}</div>
+              </div>
+            </div>
+
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center">
+                  <i data-lucide="award" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <div class="text-xs font-bold text-white">Completed Jobs</div>
+                  <div class="text-[10px] text-slate-400">100% Completion Rate</div>
+                </div>
+              </div>
+              <div class="font-display font-extrabold text-2xl text-amber-400">${e.completedJobs}</div>
+            </div>
+
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+              <div class="text-xs font-bold text-slate-300 mb-3">Weekly Breakdown (₦)</div>
+              <div class="h-28 flex items-end justify-between gap-2 pt-4">
+                ${e.dailyBars.map(bar => {
+                  const pct = Math.round((bar.val / maxBar) * 100);
+                  return `
+                    <div class="flex-1 flex flex-col items-center gap-1.5">
+                      <div class="w-full bg-slate-800 rounded-t-lg h-20 flex items-end overflow-hidden">
+                        <div style="height: ${pct}%" class="w-full bg-gradient-to-t from-amber-600 to-amber-400 rounded-t-lg transition-all duration-500"></div>
+                      </div>
+                      <span class="text-[10px] font-semibold text-slate-400">${bar.day}</span>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+          ${renderDriverBottomNav('earnings')}
+        `;
+      }
+
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // ADMIN DASHBOARD RENDERER (INCLUDES PRICING EDITOR)
+    // =========================================================================
+    function renderAdminDashboard() {
+      const vp = document.getElementById('admin-viewport');
+      const tab = appState.adminTab;
+      const navTabs = [
+        { id: 'Dashboard', icon: 'layout-dashboard' },
+        { id: 'Pricing', icon: 'banknote' },
+        { id: 'Users', icon: 'users' },
+        { id: 'Drivers', icon: 'truck' },
+        { id: 'Reports', icon: 'bar-chart-3' }
+      ];
+
+      const revenueToday = 350000 + appState.bookings.filter(b => b.id.startsWith('RR-99')).reduce((acc, b) => acc + b.amount, 0);
+      const activeJobsCount = 11 + appState.bookings.filter(b => b.status === 'Active').length;
+      const filteredBookings = appState.bookings.filter(b => {
+        const matchesSearch = b.service.toLowerCase().includes(appState.adminSearch.toLowerCase()) ||
+          b.id.toLowerCase().includes(appState.adminSearch.toLowerCase()) ||
+          b.driver.toLowerCase().includes(appState.adminSearch.toLowerCase());
+        const matchesStatus = appState.adminStatusFilter === 'All' || b.status === appState.adminStatusFilter;
+        return matchesSearch && matchesStatus;
+      });
+
+      const selectedUnit = appState.fleetUnits[appState.selectedFleetUnit] || appState.fleetUnits[0];
+
+      vp.innerHTML = `
+        <aside class="w-full lg:w-64 bg-slate-950 border-b lg:border-b-0 lg:border-r border-slate-800 p-4 flex flex-col justify-between shrink-0">
+          <div>
+            <div class="flex items-center justify-between lg:justify-start gap-2.5 pb-4 mb-4 border-b border-slate-800">
+              <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-amber-500 text-slate-950 flex items-center justify-center font-bold">
+                  <i data-lucide="shield-alert" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <div class="font-display font-bold text-sm text-white">Dispatch Ops</div>
+                  <div class="text-[10px] text-emerald-400 font-semibold">Lagos Command HQ</div>
+                </div>
+              </div>
+            </div>
+
+            <nav class="flex lg:flex-col gap-1.5 overflow-x-auto no-scrollbar">
+              ${navTabs.map(t => {
+                const active = tab === t.id;
+                return `
+                  <button onclick="appState.adminTab='${t.id}'; renderAdminDashboard();" class="px-3.5 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-2.5 whitespace-nowrap transition-all ${active ? 'bg-amber-500 text-slate-950 font-bold shadow-lg shadow-amber-500/15' : 'text-slate-400 hover:text-white hover:bg-slate-900'}">
+                    <i data-lucide="${t.icon}" class="w-4 h-4"></i>
+                    <span>${t.id}</span>
+                  </button>
+                `;
+              }).join('')}
+            </nav>
+          </div>
+
+          <div class="hidden lg:block mt-6 p-3.5 rounded-2xl bg-slate-900 border border-slate-800 space-y-2">
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="text-slate-400">Server Latency</span>
+              <span class="text-emerald-400 font-bold">18 ms</span>
+            </div>
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="text-slate-400">Active Zones</span>
+              <span class="text-white font-bold">Lagos, Abuja</span>
+            </div>
+          </div>
+        </aside>
+
+        <div class="flex-1 p-4 sm:p-6 space-y-6 bg-slate-900/40 overflow-y-auto">
+          ${tab === 'Dashboard' ? `
+            <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+              <div class="bg-slate-950/90 border border-slate-800 rounded-2xl p-4">
+                <div class="flex items-center justify-between text-slate-400 text-xs mb-2">
+                  <span>Revenue Today</span>
+                  <i data-lucide="banknote" class="w-4 h-4 text-emerald-400"></i>
+                </div>
+                <div class="font-display font-extrabold text-2xl text-white">${formatNaira(revenueToday)}</div>
+                <div class="text-[11px] text-emerald-400 mt-1 font-semibold">+14.2% vs yesterday</div>
+              </div>
+
+              <div class="bg-slate-950/90 border border-slate-800 rounded-2xl p-4">
+                <div class="flex items-center justify-between text-slate-400 text-xs mb-2">
+                  <span>Active Jobs</span>
+                  <i data-lucide="activity" class="w-4 h-4 text-amber-400"></i>
+                </div>
+                <div class="font-display font-extrabold text-2xl text-white">${activeJobsCount}</div>
+                <div class="text-[11px] text-amber-400 mt-1 font-semibold">4 Tow • 5 Jump • 3 Tire</div>
+              </div>
+
+              <div class="bg-slate-950/90 border border-slate-800 rounded-2xl p-4">
+                <div class="flex items-center justify-between text-slate-400 text-xs mb-2">
+                  <span>Drivers Online</span>
+                  <i data-lucide="truck" class="w-4 h-4 text-sky-400"></i>
+                </div>
+                <div class="font-display font-extrabold text-2xl text-white">8</div>
+                <div class="text-[11px] text-slate-400 mt-1">6 Lagos • 2 Abuja</div>
+              </div>
+
+              <div class="bg-slate-950/90 border border-slate-800 rounded-2xl p-4">
+                <div class="flex items-center justify-between text-slate-400 text-xs mb-2">
+                  <span>Avg Response ETA</span>
+                  <i data-lucide="clock" class="w-4 h-4 text-purple-400"></i>
+                </div>
+                <div class="font-display font-extrabold text-2xl text-white">14 mins</div>
+                <div class="text-[11px] text-emerald-400 mt-1 font-semibold">Within SLA target</div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 xl:grid-cols-3 gap-4">
+              <div class="xl:col-span-2 relative h-72 rounded-2xl lagos-map-bg border border-slate-800 overflow-hidden p-4">
+                <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 600 280" preserveAspectRatio="none">
+                  <path d="M 0 40 Q 250 75 600 30 L 600 0 L 0 0 Z" fill="rgba(14, 165, 233, 0.12)" />
+                  <path d="M 0 185 Q 280 155 600 180" stroke="#334155" stroke-width="8" fill="none" />
+                  <path d="M 190 40 L 235 280" stroke="#1E293B" stroke-width="7" fill="none" />
+                  <path d="M 380 35 L 350 280" stroke="#1E293B" stroke-width="6" fill="none" />
+                </svg>
+
+                <div class="relative z-10 inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-950/90 border border-slate-700 text-xs font-bold text-white">
+                  <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                  <span>Live Fleet Map (Click vehicle to inspect)</span>
+                </div>
+
+                ${appState.fleetUnits.map((unit, idx) => {
+                  const isSel = appState.selectedFleetUnit === idx;
+                  return `
+                    <button onclick="appState.selectedFleetUnit=${idx}; renderAdminDashboard();" style="left: ${unit.x}%; top: ${unit.y}%;" class="absolute -translate-x-1/2 -translate-y-1/2 z-10 flex flex-col items-center group">
+                      <span class="px-2 py-0.5 rounded text-[10px] font-bold mb-1 shadow whitespace-nowrap ${isSel ? 'bg-amber-500 text-slate-950' : 'bg-slate-950/90 text-white border border-slate-700'}">
+                        ${unit.driver}
+                      </span>
+                      <div class="w-8 h-8 rounded-xl flex items-center justify-center shadow-lg transition-transform group-hover:scale-110 ${isSel ? 'bg-amber-500 text-slate-950 ring-4 ring-amber-500/30' : 'bg-slate-900 text-emerald-400 border border-emerald-500/40'}">
+                        <i data-lucide="truck" class="w-4 h-4"></i>
+                      </div>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+
+              <div class="bg-slate-950/90 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-3">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-amber-400">Active Fleet Unit</span>
+                    <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 text-[10px] font-bold">${selectedUnit.status}</span>
+                  </div>
+                  <h3 class="font-display font-bold text-base text-white">${selectedUnit.driver}</h3>
+                  <p class="text-xs text-slate-400 mt-0.5">${selectedUnit.type} • <span class="font-mono text-slate-200">${selectedUnit.plate}</span></p>
+
+                  <div class="mt-4 space-y-2 text-xs">
+                    <div class="flex justify-between">
+                      <span class="text-slate-400">Current Sector</span>
+                      <span class="font-semibold text-white">${selectedUnit.zone}</span>
+                    </div>
+                    <div class="flex justify-between">
+                      <span class="text-slate-400">Completed Today</span>
+                      <span class="font-semibold text-emerald-400">${selectedUnit.jobsToday} Rescues</span>
+                    </div>
+                  </div>
+                </div>
+
+                <button onclick="showToast('Ping Sent', 'Telemetry refresh requested from ${selectedUnit.driver}.', 'emerald')" class="w-full mt-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-amber-400">
+                  Ping Responder GPS
+                </button>
+              </div>
+            </div>
+
+            <div class="bg-slate-950/90 border border-slate-800 rounded-2xl overflow-hidden">
+              <div class="p-4 border-b border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <h3 class="font-display font-bold text-sm text-white">Recent Bookings</h3>
+                  <p class="text-[11px] text-slate-400">Live emergency dispatches across Lagos &amp; Abuja</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <input type="text" value="${appState.adminSearch}" oninput="appState.adminSearch=this.value; renderAdminDashboard();" placeholder="Search ID, service, driver..." class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-white outline-none focus:border-amber-500" />
+                  <select onchange="appState.adminStatusFilter=this.value; renderAdminDashboard();" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-white outline-none">
+                    <option ${appState.adminStatusFilter === 'All' ? 'selected' : ''}>All</option>
+                    <option ${appState.adminStatusFilter === 'Active' ? 'selected' : ''}>Active</option>
+                    <option ${appState.adminStatusFilter === 'Completed' ? 'selected' : ''}>Completed</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="border-b border-slate-800 text-[11px] uppercase text-slate-400 bg-slate-900/60">
+                      <th class="py-3 px-4">Booking ID</th>
+                      <th class="py-3 px-4">Service</th>
+                      <th class="py-3 px-4">Pickup Location</th>
+                      <th class="py-3 px-4">Assigned Driver</th>
+                      <th class="py-3 px-4">Amount</th>
+                      <th class="py-3 px-4">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-800/70 text-xs">
+                    ${filteredBookings.map(b => `
+                      <tr class="hover:bg-slate-900/50 transition-colors">
+                        <td class="py-3 px-4 font-mono font-bold text-amber-400">${b.id}</td>
+                        <td class="py-3 px-4 font-semibold text-white">${b.service}</td>
+                        <td class="py-3 px-4 text-slate-300">${b.pickup}</td>
+                        <td class="py-3 px-4 text-slate-300">${b.driver}</td>
+                        <td class="py-3 px-4 font-bold text-white">${formatNaira(b.amount)}</td>
+                        <td class="py-3 px-4">
+                          <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${b.status === 'Active' ? 'bg-amber-500/15 text-amber-400 border border-amber-500/30' : 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'}">
+                            ${b.status}
+                          </span>
+                        </td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          ` : tab === 'Pricing' ? `
+            <div class="space-y-5">
+              <div class="bg-slate-950 border border-slate-800 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-amber-400">Live Tariff Configuration</span>
+                  <h2 class="font-display font-bold text-lg text-white mt-0.5">Naira (₦) Pricing Editor</h2>
+                  <p class="text-xs text-slate-400 mt-1">Changes save to your browser and update Customer App service cards, Tire Hire, and checkout totals immediately.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2.5">
+                  <button onclick="resetDefaultAdminPrices()" class="px-3.5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-300">
+                    Reset Defaults
+                  </button>
+                  <button onclick="saveAllAdminPrices()" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs shadow-lg shadow-emerald-500/20 flex items-center gap-1.5">
+                    <i data-lucide="save" class="w-4 h-4"></i>
+                    <span>Save Pricing</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Dispatch & Tire Hire Fees -->
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-2">
+                  <label for="price-input-hire" class="block text-[11px] font-bold uppercase text-amber-400">Tire Hire Daily Rate (₦/day)</label>
+                  <input id="price-input-hire" type="number" min="0" step="500" value="${appState.tireHire.dailyRate}" class="w-full bg-slate-900 border border-slate-700 focus:border-amber-500 rounded-xl px-3 py-2 text-sm font-bold text-white outline-none" />
+                  <p class="text-[11px] text-slate-400">Current: ${formatNaira(appState.tireHire.dailyRate)} per rental day</p>
+                </div>
+
+                <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-2">
+                  <label for="price-input-callout" class="block text-[11px] font-bold uppercase text-slate-300">Call-Out Dispatch Fee (₦)</label>
+                  <input id="price-input-callout" type="number" min="0" step="500" value="${appState.locationData.calloutFee}" class="w-full bg-slate-900 border border-slate-700 focus:border-amber-500 rounded-xl px-3 py-2 text-sm font-bold text-white outline-none" />
+                  <p class="text-[11px] text-slate-400">Applied in Price Summary checkout</p>
+                </div>
+
+                <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-2">
+                  <label for="price-input-distance" class="block text-[11px] font-bold uppercase text-slate-300">Distance Cost (₦)</label>
+                  <input id="price-input-distance" type="number" min="0" step="500" value="${appState.locationData.distanceCost}" class="w-full bg-slate-900 border border-slate-700 focus:border-amber-500 rounded-xl px-3 py-2 text-sm font-bold text-white outline-none" />
+                  <p class="text-[11px] text-slate-400">Base distance charge per dispatch</p>
+                </div>
+              </div>
+
+              <!-- Roadside Services Grid -->
+              <div class="bg-slate-950 border border-slate-800 rounded-2xl p-5">
+                <h3 class="font-display font-bold text-sm text-white mb-4">Roadside Services (₦)</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+                  ${appState.services.map(srv => `
+                    <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-3.5 space-y-2.5">
+                      <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                          <div class="w-8 h-8 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center">
+                            <i data-lucide="${srv.icon}" class="w-4 h-4"></i>
+                          </div>
+                          <div>
+                            <div class="text-xs font-bold text-white">${srv.name}</div>
+                            <div class="text-[10px] text-slate-400">${srv.eta}</div>
+                          </div>
+                        </div>
+                        <span class="text-[10px] font-mono text-slate-400">${srv.short}</span>
+                      </div>
+                      <div>
+                        <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">${srv.isHire ? 'Daily Rate (₦)' : 'Base Price (₦)'}</label>
+                        <input type="number" min="0" step="500" value="${srv.price}" onchange="updateServicePriceDraft('${srv.id}', this.value)" class="w-full bg-slate-950 border border-slate-700 focus:border-amber-500 rounded-xl px-3 py-2 text-xs font-bold text-amber-400 outline-none" />
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+          ` : tab === 'Users' ? `
+            <div class="bg-slate-950 border border-slate-800 rounded-2xl overflow-hidden">
+              <div class="p-4 border-b border-slate-800">
+                <h3 class="font-display font-bold text-base text-white">Registered Motorists (Customers)</h3>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs">
+                  <thead>
+                    <tr class="border-b border-slate-800 text-[11px] uppercase text-slate-400 bg-slate-900/60">
+                      <th class="py-3 px-4">Name</th>
+                      <th class="py-3 px-4">Phone</th>
+                      <th class="py-3 px-4">City</th>
+                      <th class="py-3 px-4">Total Rescues</th>
+                      <th class="py-3 px-4">Total Spent</th>
+                      <th class="py-3 px-4">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-800">
+                    ${appState.adminUsers.map(u => `
+                      <tr>
+                        <td class="py-3 px-4 font-bold text-white">${u.name}</td>
+                        <td class="py-3 px-4 text-slate-300">${u.phone}</td>
+                        <td class="py-3 px-4 text-slate-300">${u.city}</td>
+                        <td class="py-3 px-4 text-slate-300">${u.trips}</td>
+                        <td class="py-3 px-4 font-bold text-emerald-400">${u.spent}</td>
+                        <td class="py-3 px-4"><span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 text-[10px] font-bold">${u.status}</span></td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          ` : tab === 'Drivers' ? `
+            <div class="bg-slate-950 border border-slate-800 rounded-2xl overflow-hidden">
+              <div class="p-4 border-b border-slate-800">
+                <h3 class="font-display font-bold text-base text-white">Verified Service Responders</h3>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs">
+                  <thead>
+                    <tr class="border-b border-slate-800 text-[11px] uppercase text-slate-400 bg-slate-900/60">
+                      <th class="py-3 px-4">Responder</th>
+                      <th class="py-3 px-4">Plate Number</th>
+                      <th class="py-3 px-4">Unit Specialty</th>
+                      <th class="py-3 px-4">Rating</th>
+                      <th class="py-3 px-4">Weekly Earnings</th>
+                      <th class="py-3 px-4">Duty Status</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-800">
+                    ${appState.adminDrivers.map(d => `
+                      <tr>
+                        <td class="py-3 px-4 font-bold text-white">${d.name}</td>
+                        <td class="py-3 px-4 font-mono text-amber-400">${d.plate}</td>
+                        <td class="py-3 px-4 text-slate-300">${d.specialty}</td>
+                        <td class="py-3 px-4 text-amber-400 font-bold">${d.rating}</td>
+                        <td class="py-3 px-4 font-bold text-emerald-400">${d.earnings}</td>
+                        <td class="py-3 px-4"><span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 text-[10px] font-bold">Online</span></td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          ` : `
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="bg-slate-950 border border-slate-800 rounded-2xl p-5 space-y-3">
+                <h3 class="font-display font-bold text-sm text-white">Service Demand Share</h3>
+                ${[
+                  { label: 'Tow Truck Recovery', pct: 46, color: 'bg-amber-500' },
+                  { label: 'Battery Jumpstart', pct: 24, color: 'bg-emerald-500' },
+                  { label: 'Tire Hire & Flat Change', pct: 18, color: 'bg-sky-500' },
+                  { label: 'Emergency Fuel & Diagnostics', pct: 12, color: 'bg-purple-500' }
+                ].map(item => `
+                  <div>
+                    <div class="flex justify-between text-xs mb-1">
+                      <span class="text-slate-300">${item.label}</span>
+                      <span class="font-bold text-white">${item.pct}%</span>
+                    </div>
+                    <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
+                      <div style="width: ${item.pct}%" class="h-full ${item.color} rounded-full"></div>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+
+              <div class="bg-slate-950 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between">
+                <div>
+                  <h3 class="font-display font-bold text-sm text-white">Monthly Financial Summary</h3>
+                  <p class="text-xs text-slate-400 mt-1">November 2026 Gross Merchandise Value</p>
+                  <div class="font-display font-extrabold text-3xl text-emerald-400 mt-4">₦9,480,000</div>
+                </div>
+                <button onclick="showToast('Report Exported', 'November_2026_RoadRescue_Audit.csv downloaded.', 'emerald')" class="mt-4 py-2.5 px-4 rounded-xl bg-amber-500 text-slate-950 font-bold text-xs self-start">
+                  Download CSV Audit Report
+                </button>
+              </div>
+            </div>
+          `}
+        </div>
+      `;
+
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // INTERACTIVE FLOW ACTIONS & CROSS-APP SYNC
+    // =========================================================================
+    function handleCustomerServiceSelect(serviceId) {
+      const found = appState.services.find(s => s.id === serviceId);
+      if (!found) return;
+      if (found.isHire) {
+        setCustomerScreen('tire_hire');
+      } else {
+        appState.selectedService = found;
+        setCustomerScreen('service_select');
+      }
+    }
+
+    function repositionCustomerPin(event) {
+      const rect = event.currentTarget.getBoundingClientRect();
+      const x = Math.max(12, Math.min(88, Math.round(((event.clientX - rect.left) / rect.width) * 100)));
+      const y = Math.max(22, Math.min(88, Math.round(((event.clientY - rect.top) / rect.height) * 100)));
+      appState.locationData.pinX = x;
+      appState.locationData.pinY = y;
+      appState.locationData.pickup = `Pinned Spot (${(6.43 + (y / 1000)).toFixed(4)}°N, ${(3.45 + (x / 1000)).toFixed(4)}°E) Lekki`;
+      renderCustomerApp();
+    }
+
+    function processCustomerCheckout(amount) {
+      if (appState.paymentMethod === 'Wallet' && appState.walletBalance < amount) {
+        showToast('Insufficient Wallet Balance', 'Please top up your wallet or select Card / Transfer.', 'amber');
+        return;
+      }
+
+      if (appState.paymentMethod === 'Wallet') {
+        appState.walletBalance -= amount;
+      }
+
+      appState.isProcessingPayment = true;
+      renderCustomerApp();
+
+      setTimeout(() => {
+        appState.isProcessingPayment = false;
+        const isTire = appState.checkoutMode === 'tire';
+        const s = appState.selectedService || appState.services[0];
+        const serviceTitle = isTire ? `Tire Hire (${appState.tireHire.size} • ${appState.tireHire.days}d)` : s.name;
+        const newId = 'RR-' + Math.floor(9900 + Math.random() * 99);
+
+        appState.bookings.unshift({
+          id: newId,
+          service: serviceTitle,
+          amount: amount,
+          status: 'Active',
+          date: '18 Nov 2026',
+          pickup: appState.locationData.pickup,
+          driver: 'John Driver',
+          plate: 'ABC-123XY',
+          rated: null
+        });
+
+        appState.driverQueue.unshift({
+          id: newId,
+          service: isTire ? 'Tire Hire' : s.short,
+          distance: '1.8km',
+          payout: isTire ? amount : s.price,
+          customer: appState.user.name,
+          phone: appState.user.phone,
+          pickup: appState.locationData.pickup,
+          vehicle: appState.locationData.vehicle,
+          notes: appState.locationData.notes
+        });
+        updateDriverBadges();
+
+        appState.tracking.etaMinutes = 10;
+        appState.tracking.progress = 0.25;
+
+        showToast('Payment Confirmed!', `${formatNaira(amount)} paid via ${appState.paymentMethod}. Responder dispatched!`, 'emerald');
+        setCustomerScreen('live_tracking');
+      }, 650);
+    }
+
+    function advanceTrackingDemo() {
+      if (appState.tracking.etaMinutes > 1) {
+        appState.tracking.etaMinutes = Math.max(1, appState.tracking.etaMinutes - 3);
+        appState.tracking.progress = Math.min(0.92, appState.tracking.progress + 0.22);
+        renderCustomerApp();
+      } else {
+        showToast('Responder Arrived!', 'John Driver (ABC-123XY) has arrived at your pickup pin.', 'emerald');
+      }
+    }
+
+    function topUpWallet(amount) {
+      appState.walletBalance += amount;
+      showToast('Wallet Funded', `${formatNaira(amount)} added to your Rescue Wallet.`, 'emerald');
+      renderCustomerApp();
+    }
+
+    function updateDriverBadges() {
+      const count = appState.driverQueue.length;
+      const topBadge = document.getElementById('driver-badge-count');
+      const sideBadge = document.getElementById('sidebar-job-count');
+      if (topBadge) topBadge.textContent = count;
+      if (sideBadge) sideBadge.textContent = count;
+    }
+
+    function acceptJobFromQueue(jobId) {
+      const job = appState.driverQueue.find(j => j.id === jobId);
+      if (!job) return;
+      appState.driverQueue = appState.driverQueue.filter(j => j.id !== jobId);
+      appState.driverActiveJob = {
+        id: job.id,
+        service: job.service,
+        customer: job.customer.split(' ')[0],
+        fullCustomer: job.customer,
+        phone: job.phone,
+        pickup: job.pickup,
+        dropoff: 'Victoria Island Service Bay',
+        payout: job.payout,
+        stage: 'accepted'
+      };
+      updateDriverBadges();
+      showToast('Job Accepted', `Navigating to ${job.customer} (${job.pickup}).`, 'emerald');
+      setDriverScreen('active');
+    }
+
+    function rejectJobFromQueue(jobId) {
+      appState.driverQueue = appState.driverQueue.filter(j => j.id !== jobId);
+      updateDriverBadges();
+      renderDriverApp();
+    }
+
+    function resetDriverQueue() {
+      appState.driverQueue = [
+        { id: 'JOB-405', service: 'Tow', distance: '2.3km', payout: 30000, customer: 'Mohammed Jamal', phone: '0803 555 0194', pickup: 'Admiralty Way, Lekki Phase 1', vehicle: 'Sedan', notes: "Car won't start" },
+        { id: 'JOB-406', service: 'Jumpstart', distance: '1.1km', payout: 4000, customer: 'Amina Yusuf', phone: '0809 442 1180', pickup: 'Ozumba Mbadiwe Ave, VI', vehicle: 'SUV', notes: 'Dead battery' }
+      ];
+      updateDriverBadges();
+      renderDriverApp();
+    }
+
+    function driverStartJob() {
+      appState.driverActiveJob.stage = 'started';
+      showToast('Job Started', 'Customer notified that rescue service is underway.', 'amber');
+      renderDriverApp();
+    }
+
+    function driverCompleteJob() {
+      if (appState.driverActiveJob.stage !== 'completed') {
+        appState.driverActiveJob.stage = 'completed';
+        const payout = appState.driverActiveJob.payout;
+        appState.driverEarnings.today += payout;
+        appState.driverEarnings.week += payout;
+        appState.driverEarnings.completedJobs += 1;
+        appState.driverEarnings.dailyBars[6].val += payout;
+        showToast('Job Completed!', `${formatNaira(payout)} credited to your driver earnings.`, 'emerald');
+      }
+      setDriverScreen('earnings');
+    }
+
+    // =========================================================================
+    // INTERACTIVE MODALS
+    // =========================================================================
+    function openNotificationsModal() {
+      appState.unreadNotifications = 0;
+      renderCustomerApp();
+      openModal(`
+        <div class="p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+            <h3 class="font-display font-bold text-base text-white">Notifications</h3>
+            <button onclick="closeModal()" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+          </div>
+          <div class="space-y-2.5">
+            ${appState.notifications.map(n => `
+              <div class="p-3 rounded-xl bg-slate-950 border border-slate-800">
+                <div class="flex justify-between text-xs font-bold text-white">
+                  <span>${n.title}</span>
+                  <span class="text-[10px] text-slate-500">${n.time}</span>
+                </div>
+                <p class="text-[11px] text-slate-400 mt-1">${n.body}</p>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `);
+    }
+
+    function openCallDriverModal() {
+      openModal(`
+        <div class="p-6 text-center space-y-4">
+          <div class="w-16 h-16 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 flex items-center justify-center mx-auto animate-pulse">
+            <i data-lucide="phone-call" class="w-7 h-7"></i>
+          </div>
+          <div>
+            <div class="text-xs font-bold uppercase text-emerald-400">Encrypted VOIP Call</div>
+            <h3 class="font-display font-bold text-lg text-white mt-1">John Driver</h3>
+            <p class="text-xs text-slate-400">Flatbed Tow • Plate ABC-123XY</p>
+          </div>
+          <button onclick="closeModal()" class="w-full py-3 rounded-xl bg-rose-500 hover:bg-rose-400 text-white font-bold text-xs">
+            End Call
+          </button>
+        </div>
+      `);
+    }
+
+    function openDriverChatModal() {
+      const msgs = appState.tracking.chatMessages;
+      openModal(`
+        <div class="p-4 flex flex-col h-[420px]">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-3">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              <h3 class="font-display font-bold text-sm text-white">Chat with John Driver</h3>
+            </div>
+            <button onclick="closeModal()" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+          </div>
+
+          <div id="chat-feed" class="flex-1 space-y-2.5 overflow-y-auto pr-1">
+            ${msgs.map(m => `
+              <div class="flex flex-col ${m.sender === 'user' ? 'items-end' : 'items-start'}">
+                <div class="max-w-[82%] px-3 py-2 rounded-2xl text-xs ${m.sender === 'user' ? 'bg-amber-500 text-slate-950 font-semibold' : 'bg-slate-800 text-slate-200'}">
+                  ${m.text}
+                </div>
+                <span class="text-[9px] text-slate-500 mt-0.5">${m.time}</span>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="pt-3 border-t border-slate-800 space-y-2">
+            <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
+              ${['I am by the main gate', 'Hazard lights are on', 'How many mins away?'].map(quick => `
+                <button onclick="sendChatMsg('${quick}')" class="shrink-0 px-2.5 py-1 rounded-full bg-slate-800 hover:bg-slate-700 text-[10px] text-slate-300">
+                  ${quick}
+                </button>
+              `).join('')}
+            </div>
+            <div class="flex gap-2">
+              <input id="chat-input-box" type="text" placeholder="Message John Driver..." class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white outline-none" />
+              <button onclick="sendChatMsg(document.getElementById('chat-input-box').value)" class="px-3.5 py-2 rounded-xl bg-amber-500 text-slate-950 font-bold text-xs">
+                Send
+              </button>
+            </div>
+          </div>
+        </div>
+      `);
+    }
+
+    function sendChatMsg(text) {
+      if (!text || !text.trim()) return;
+      appState.tracking.chatMessages.push({ sender: 'user', text: text.trim(), time: 'Now' });
+      appState.tracking.chatMessages.push({ sender: 'driver', text: 'Copy that! Approaching your location shortly.', time: 'Now' });
+      openDriverChatModal();
+    }
+
+    function openReceiptModal(idx) {
+      const b = appState.bookings[idx];
+      openModal(`
+        <div class="p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+            <span class="font-mono text-xs font-bold text-amber-400">RECEIPT #${b.id}</span>
+            <button onclick="closeModal()" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+          </div>
+          <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-2.5 text-xs">
+            <div class="flex justify-between"><span class="text-slate-400">Service</span><span class="font-bold text-white">${b.service}</span></div>
+            <div class="flex justify-between"><span class="text-slate-400">Date</span><span class="text-slate-200">${b.date}</span></div>
+            <div class="flex justify-between"><span class="text-slate-400">Location</span><span class="text-slate-200 text-right max-w-[190px]">${b.pickup}</span></div>
+            <div class="flex justify-between"><span class="text-slate-400">Responder</span><span class="text-slate-200">${b.driver} (${b.plate})</span></div>
+            <div class="pt-2.5 border-t border-dashed border-slate-800 flex justify-between items-center">
+              <span class="font-bold text-white">Total Paid</span>
+              <span class="font-display font-extrabold text-lg text-emerald-400">${formatNaira(b.amount)}</span>
+            </div>
+          </div>
+          <button onclick="showToast('Receipt Saved', 'PDF receipt saved to device.', 'emerald'); closeModal();" class="w-full py-2.5 rounded-xl bg-amber-500 text-slate-950 font-bold text-xs">
+            Download PDF Receipt
+          </button>
+        </div>
+      `);
+    }
+
+    function openRatingModal(idx) {
+      const b = appState.bookings[idx];
+      openModal(`
+        <div class="p-5 text-center space-y-4">
+          <div class="flex justify-end">
+            <button onclick="closeModal()" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+          </div>
+          <div>
+            <h3 class="font-display font-bold text-base text-white">Rate ${b.driver}</h3>
+            <p class="text-xs text-slate-400 mt-0.5">${b.service} • ${b.date}</p>
+          </div>
+          <div class="flex justify-center gap-2 py-2">
+            ${[1, 2, 3, 4, 5].map(star => `
+              <button onclick="submitBookingRating(${idx}, ${star})" class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-amber-500 hover:text-slate-950 text-amber-400 font-bold text-base transition-all">
+                ★
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `);
+    }
+
+    function submitBookingRating(idx, stars) {
+      appState.bookings[idx].rated = stars;
+      closeModal();
+      renderCustomerApp();
+      showToast('Thank You!', `You rated ${appState.bookings[idx].driver} ${stars}.0 ★`, 'emerald');
+    }
+
+    function openSavedVehiclesModal() {
+      openModal(`
+        <div class="p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+            <h3 class="font-display font-bold text-base text-white">Saved Vehicles</h3>
+            <button onclick="closeModal()" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+          </div>
+          <div class="space-y-2">
+            ${appState.user.vehicles.map(v => `
+              <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-between text-xs">
+                <div>
+                  <div class="font-bold text-white">${v.model}</div>
+                  <div class="text-[10px] text-slate-400">${v.type}</div>
+                </div>
+                <span class="px-2 py-0.5 rounded bg-slate-800 font-mono font-bold text-amber-400">${v.plate}</span>
+              </div>
+            `).join('')}
+          </div>
+          <button onclick="closeModal()" class="w-full py-2.5 rounded-xl bg-slate-800 text-white font-bold text-xs">Done</button>
+        </div>
+      `);
+    }
+
+    function openSavedAddressesModal() {
+      openModal(`
+        <div class="p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+            <h3 class="font-display font-bold text-base text-white">Saved Addresses</h3>
+            <button onclick="closeModal()" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+          </div>
+          <div class="space-y-2">
+            ${appState.user.addresses.map(a => `
+              <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 text-xs">
+                <div class="font-bold text-amber-400">${a.label}</div>
+                <div class="text-slate-300 mt-0.5">${a.address}</div>
+              </div>
+            `).join('')}
+          </div>
+          <button onclick="closeModal()" class="w-full py-2.5 rounded-xl bg-slate-800 text-white font-bold text-xs">Close</button>
+        </div>
+      `);
+    }
+
+    // =========================================================================
+    // MASTER RENDER LOOP & INITIALIZATION
+    // =========================================================================
+    function renderCurrentWorkspace() {
+      renderCustomerQuickNav();
+      if (appState.workspace === 'customer') renderCustomerApp();
+      if (appState.workspace === 'driver') renderDriverApp();
+      if (appState.workspace === 'admin') renderAdminDashboard();
+    }
+
+    window.onload = function () {
+      renderCurrentWorkspace();
+      lucide.createIcons();
+    };
+  </script>
+</body>
+</html>
